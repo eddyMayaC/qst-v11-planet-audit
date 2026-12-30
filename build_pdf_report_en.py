@@ -50,6 +50,8 @@ def main():
     sp2 = load_json("split2_highQ_plateau.json")
     flt = load_json("flat_space_plateau_audit.json")
     efe = load_json("efe_ir_cutoff_audit.json")
+    bstat = load_json("binary_static_forces_audit.json")
+    borb = load_json("binary_orbits_3d_audit.json")
 
     fig1_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_planet_test_summary.png"))
     fig2_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_hurdles_summary.png"))
@@ -57,6 +59,35 @@ def main():
     fig4_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_split2_highQ_plateau.png"))
     fig5_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_flat_space_plateau.png"))
     fig6_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_efe_ir_cutoff.png"))
+    fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
+
+    # Build Live 3D Binary Orbit table rows HTML (from binary_orbits_3d_audit.json)
+    bin_run_specs = [
+        ("v11_D12_Q300_screened",        "v11 Equal-Mass D=12 (Screened)",      "hi",  "Full >1 rev; 99.92% Q retention"),
+        ("v11_D12_Q300_unscreened_ctrl", "v11 D=12 Naive Unscreened Ctrl",      "",    "Flies wide 2.4× (D→28.4), proves 0.55×"),
+        ("v11_D18_Q300_screened",        "v11 Wider D=18 (1.5× Separation)",    "hi",  "Live flat ratio v(18)/v(12)=0.9909"),
+        ("v11_D12_Q600_btf",             "v11 Mass-Doubled Q=600+600 (D=12)",   "hi",  "Live 3D Binary BTF: p_BTF = 0.4809"),
+        ("v11_D15_Q600_Q300_unequal",    "v11 2:1 Unequal-Mass Q=600+300",      "",    "v2/v1=1.98; concentric COM orbits"),
+        ("ref_D12_Q300_kepler",          "Ref SE (b=1) Newton Control D=12",    "",    "Tight Keplerian circle (ecc=0.020)"),
+        ("ref_D18_Q300_kepler",          "Ref SE (b=1) Newton Control D=18",    "",    "Live Keplerian drop v(18)/v(12)=0.874"),
+        ("ref_D12_bare_dyn_clock",       "Bare-SE Dyn Clock (z,p_z): Ref b=1",  "",    "Subsonic c_z=√2≫v; zero drag"),
+        ("v11_D12_bare_dyn_clock",       "Bare-SE Dyn Clock (z,p_z): v11 b=0",  "bad", "Supersonic c_z&lt;v; Cherenkov inspiral"),
+    ]
+    bin_rows_html = ""
+    for key, label_en, cls_name, note in bin_run_specs:
+        s = borb["runs"][key]["summary"]
+        cls = f' class="{cls_name}"' if cls_name else ""
+        orb_s = f"{s['n_orbits']:.2f}" if s["n_orbits"] > 0.01 else "Merge"
+        v_s = f"{s['v_circ_eff']:.5f}" if s["v_circ_eff"] > 1e-4 else "—"
+        bin_rows_html += (
+            f"<tr{cls}><td>{label_en}</td>"
+            f"<td class='num'>{orb_s}</td>"
+            f"<td class='num'>[{s['D_min']:.2f}, {s['D_max']:.2f}]</td>"
+            f"<td class='num'>{s['eccentricity']:.3f}</td>"
+            f"<td class='num'>{v_s}</td>"
+            f"<td class='num'>{s['max_dH_pct']:.3f}% / {s['max_dQ_pct']:.3f}%</td>"
+            f"<td>{note}</td></tr>\n"
+        )
 
     # Build EFE Converged R_max=12800 Gate 2 consecutive local slope rows HTML
     efe_gate2_rows_html = ""
@@ -230,7 +261,7 @@ def main():
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 and MOND: Numerical Audit, Flat-R³ Large Domain, and Fixed External Field IR Cutoff (v5)</title>
+<title>QST SE / VSS / v11 and MOND: Numerical Audit, Fixed External Field IR Cutoff, and Live 3D Binary Orbits (v6)</title>
 <style>
   @page {{
     size: A4;
@@ -246,7 +277,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 PLANET, FLAT-R³ & EFE AUDIT (v5)  /  30 DEC 2026";
+      content: "v11 PLANET, EFE & BINARY AUDIT (v6)  /  30 DEC 2026";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #0d5c63;
@@ -256,7 +287,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @bottom-left {{
-      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v5)";
+      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v6)";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #555;
@@ -509,67 +540,72 @@ def main():
 <!-- ==================== PAGE 1: COVER & EXECUTIVE AUDIT ==================== -->
 <div class="banner-top">
   <span>QST / QUANTUM SPIN TORSION &nbsp;·&nbsp; SE–VSS–MOND COMPUTATIONAL AUDIT</span>
-  <span>30 DECEMBER 2026 &nbsp;·&nbsp; REVISION v5 (EN)</span>
+  <span>30 DECEMBER 2026 &nbsp;·&nbsp; REVISION v6 (EN)</span>
 </div>
 
 <div class="title-block">
-  <h1>QST SE / VSS / v11 and MOND: Numerical Audit, Flat-ℝ³ Large Domain, and Fixed External Field IR Cutoff</h1>
-  <div class="subtitle">Overall Verdict: CONDITIONAL &nbsp;|&nbsp; Compact <i>S</i>³ FAIL → Flat ℝ³ Fixed External Field <i>g</i><sub>ext</sub> IR Cutoff Passes Gate 1 (Box Independence) &amp; Gate 2 (28.6×–41.2× Plateau)</div>
+  <h1>QST SE / VSS / v11 and MOND: Numerical Audit, IR Cutoff, and Live 3D Binary Orbits</h1>
+  <div class="subtitle">Overall Verdict: CONDITIONAL &nbsp;|&nbsp; Fixed-<i>g</i><sub>ext</sub> Double PASS → Live 3D Free-Matter Binary Orbits Pass Quasi-Static MOND Tests &amp; Expose Bare-SE Clock Drag</div>
   <div class="meta-line">
     Source Manuscripts: QST SE v2.0 / v2.1, Rie-NS v0.1, VSS v0.10, SE–VSS–MOND v0.1, QST v11 (Eddy Chow)
-    &nbsp;|&nbsp; Domains: 600-cell (120 / 1,440 / 17,280 sites) + Flat ℝ³ (<i>R</i><sub>max</sub>=40–12,800 &amp; 3D Vector EFE)
+    &nbsp;|&nbsp; Domains: 600-cell (120–17,280 sites) + Flat ℝ³ (<i>R</i><sub>max</sub>=40–12,800 &amp; Live 3D Binary Engine)
   </div>
 </div>
 
-<div class="callout-warn" style="padding:5pt 8.5pt; margin:5.5pt 0 6.5pt 0; font-size:8.25pt; line-height:1.38;">
-  <strong>Overall Verdict (CONDITIONAL) &amp; Revision v5 Summary (Including Honest Sec 08→09 Correction):</strong>
-  Addressing the v4 finding that pure <i>b</i>=0 deep-MOND logarithmic potentials drift continuously with box radius <i>R</i><sub>max</sub> (−0.013 per 2×), <strong>Sec 09 (new in v5)</strong> introduces a <strong>zero-vacuum-energy variational ambient gradient <i>g</i><sub>ext</sub> (EFE)</strong> and executes a two-gate audit up to <i>R</i><sub>max</sub>=12,800 plus a symmetry-free 3D directional vector-EFE cross-check. Adding <i>g</i><sub>ext</sub> restores exact 1/<i>r</i>² outer decay (β<sub>out</sub>=1.994–1.999) and <i>O</i>(1/<i>R</i><sub>max</sub>) convergence across all observables, but yields a critical <strong>honest self-correction to Sec 08</strong>: once box-converged, the previously frozen <i>s</i>=0.03, γ=1 parameters enter deep redshift (<i>N</i><sub>0</sub>→0.07) and <strong>FAIL Gate 2</strong> (Sec 08's 9.42× plateau was partly sheltered by the small <i>R</i><sub>max</sub>=80 box). Moving to the galaxy-regime weak-redshift parameters <strong><i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup></strong> achieves a clean <strong>DOUBLE PASS</strong> on <strong>Gate 1</strong> (Δ<i>H</i>=0.055%, Δ<i>p</i>=0.00057, 63× smaller than <i>g</i><sub>ext</sub>=0) and <strong>Gate 2</strong> (<i>p</i><sub>prop</sub> over <strong>28.64×</strong>, exact geodesic BTF over <strong>41.22×</strong> across all 11/11 steps jointly with β<sub>in</sub>≈0.99), clearing the prerequisite for box-artifact-free binary orbits.
+<div class="callout-warn" style="padding:4.5pt 8pt; margin:4.5pt 0 5.5pt 0; font-size:7.9pt; line-height:1.35;">
+  <strong>Overall Verdict (CONDITIONAL) &amp; Revision v6 Summary:</strong>
+  Building on the v5 Gate 1 + Gate 2 IR-cutoff breakthrough (<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>), <strong>Sec 10 (new in v6)</strong> puts <strong>two live 3D free-matter Q-ball planets</strong> into orbit on flat ℝ³ (combining an exact <i>R</i><sub>max</sub>=3,200 two-body force/EFE-switch audit with a 9-run OpenMP 3D live binary suite). Two headline findings emerge: (1) In the <strong>elliptic quasi-static AQUAL–QST limit</strong>, every MOND binary test <strong>PASSES</strong> — exact Milgrom nonlinear screening <i>S</i>=<strong>0.533</strong> (theory 0.530), live flat speed ratio <strong><i>v</i>(18)/<i>v</i>(12)=0.9909</strong> (vs. Keplerian <code>Ref</code> 0.874), live 3D Binary BTF <strong><i>p</i><sub>BTF</sub>=0.4809</strong>, 2:1 unequal-mass concentric orbits, and a clean two-body EFE switch (β<sub>bin</sub>: 1.004→1.966); (2) <strong>Honest Dynamical Discovery:</strong> under the bare SE clock kinetic term (<i>z</i>, <i>p<sub>z</sub></i>), <code>v11</code>'s softened stiffness lowers clock-wave speed to <i>c<sub>z</sub></i>=√(2μ) &lt; <i>v</i><sub>orb</sub> (supersonic), causing scalar Cherenkov drag and inspiral within <i>t</i>&lt;200 (while subsonic <code>Ref SE</code> orbits cleanly), pinpointing clock-wave speed decoupling as the #1 dynamical task for <code>QST v12</code>.
 </div>
 
-<h3 style="margin:4.5pt 0 2.5pt 0;">Executive Audit Overview (Compact <i>S</i>³ / Flat ℝ³ / Fixed-<i>g</i><sub>ext</sub> EFE Cutoff)</h3>
-<table style="font-size:7.35pt; margin:2.5pt 0 4pt 0;">
+<h3 style="margin:4pt 0 2pt 0;">Executive Audit Overview (Compact <i>S</i>³ / Flat ℝ³ / Fixed-<i>g</i><sub>ext</sub> EFE / Live 3D Binary Orbits)</h3>
+<table style="font-size:6.95pt; margin:2pt 0 3.5pt 0;">
   <thead>
     <tr>
       <th style="width:16%;">Verdict</th>
-      <th style="width:26%;">Audit Item</th>
-      <th style="width:58%;">Key Quantitative Findings, Honest Corrections &amp; Physical Conclusions</th>
+      <th style="width:25%;">Audit Item</th>
+      <th style="width:59%;">Key Quantitative Findings, Honest Corrections &amp; Physical Conclusions</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><span class="badge b-pass">PASS</span></td>
       <td>Continuum Limit &amp; 3-Level Benchmarks</td>
-      <td>Ref SE (<i>b</i>=1) linearizes strictly to Newtonian 1/<i>r</i>. All published benchmarks across 120, 1,440, and <strong>Split-2 (17,280 sites)</strong> match to 6–10 digits; flat-ℝ³ 3D Kuhn-tet FEM (58,560 tets) agrees with 1D radial Newton to 1.05% in <i>H</i> and 0.33% in <i>N</i><sub>0</sub>.</td>
+      <td>Ref SE (<i>b</i>=1) linearizes strictly to Newtonian 1/<i>r</i>. All benchmarks across 120, 1,440, and <strong>Split-2 (17,280 sites)</strong> match to 6–10 digits; flat-ℝ³ 3D Kuhn-tet FEM (58,560 tets) matches 1D radial Newton to 1.05% (<i>H</i>) and 0.33% (<i>N</i><sub>0</sub>).</td>
     </tr>
     <tr>
       <td><span class="badge b-pass">NUM PASS</span></td>
       <td>Free-Matter Survival, Mobility &amp; Barrier</td>
-      <td>Short-time <i>t</i>=30 3D RK4 survival confirmed (drift &lt; 4×10<sup>−7</sup>); 1,440-site isotropic FEM glides freely at <i>k</i>=0.05/0.10 (+0.570/+1.130). Peierls–Nabarro barrier drops 0.02352 → 0.000276 → <strong>0.000216 (Split-2)</strong>, hitting the flat-600-cell Regge floor.</td>
+      <td>Short-time <i>t</i>=30 3D RK4 survival confirmed (drift &lt; 4×10<sup>−7</sup>); 1,440-site isotropic FEM glides freely at <i>k</i>=0.05/0.10. Peierls–Nabarro barrier drops 0.02352 → 0.000276 → <strong>0.000216 (Split-2)</strong>, hitting the flat-600-cell Regge floor.</td>
     </tr>
     <tr class="bad">
       <td><span class="badge b-excl">FAIL (S³)</span></td>
       <td>Compact 600-Cell (<i>V</i>=120) High-<i>Q</i> Plateau</td>
-      <td>Split-2 in-band window spans only <i>Q</i>=60→120 (<strong><i>H</i><sub>span</sub> = 1.859 &lt; 2.0</strong>), falling monotonically across 0.50 (1.32→−2.92); the tightest planet already fills 37% of <i>S</i>³ (44/120), squeezed between delocalization and saturation walls.</td>
+      <td>Split-2 in-band window spans only <i>Q</i>=60→120 (<strong><i>H</i><sub>span</sub> = 1.859 &lt; 2.0</strong>), falling monotonically across 0.50; the tightest planet fills 37% of <i>S</i>³ (44/120), pinched between delocalization and saturation walls.</td>
     </tr>
     <tr>
       <td><span class="badge b-crit">REVISED</span><br><span class="badge b-excl" style="margin-top:2pt;">s=0.03 FAIL</span></td>
-      <td>Flat ℝ³ Uncut (Sec 08) → Box-Converged <i>g</i><sub>ext</sub> Correction (Sec 09)</td>
-      <td>Uncut <i>g</i><sub>ext</sub>=0 fails Gate 1 badly at <i>R</i><sub>max</sub>=6,400→12,800 (Δ<i>H</i>=6.87%, Δ<i>p</i>=0.0357). Once converged with <i>g</i><sub>ext</sub>=5×10<sup>−4</sup>, original <strong><i>s</i>=0.03, γ=1</strong> enters deep redshift (<i>N</i><sub>0</sub>=0.75→0.07) and <strong>FAILS Gate 2</strong> (<i>s</i>=0.03, γ=0 also FAILS at 2.48×); <strong><i>s</i>=0.01, γ=1</strong> is borderline (<i>r</i>=20 PASS 4.82×; <i>r</i>=12 FAIL 3.40×).</td>
+      <td>Flat ℝ³ Uncut → Box-Converged <i>g</i><sub>ext</sub> Correction (Sec 08→09)</td>
+      <td>Uncut <i>g</i><sub>ext</sub>=0 fails Gate 1 at <i>R</i><sub>max</sub>=6,400→12,800 (Δ<i>H</i>=6.87%, Δ<i>p</i>=0.0357). Once converged with <i>g</i><sub>ext</sub>=5×10<sup>−4</sup>, original <strong><i>s</i>=0.03, γ=1</strong> enters deep redshift (<i>N</i><sub>0</sub>→0.07) and <strong>FAILS Gate 2</strong>.</td>
     </tr>
     <tr class="hi">
       <td><span class="badge b-pass">DOUBLE PASS</span><br><span class="badge b-pass" style="margin-top:2pt;">Gate 1 + 2</span></td>
       <td>Weak-Redshift EFE Cutoff (<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>) &amp; 3D Vector EFE</td>
-      <td><strong>Gate 1 Strict PASS:</strong> <i>R</i><sub>max</sub>=6,400→12,800 shifts Δ<i>H</i>=<strong>0.055%</strong>, Δ<i>N</i><sub>0</sub>=<strong>0.110%</strong>, Δ<i>p</i>=<strong>0.00057</strong> (63× drop), outer β<sub>out</sub>=<strong>1.994–1.999</strong>. <strong>Gate 2 Clean Sweep:</strong> <i>p</i><sub>prop</sub> spans <strong>28.64× (10 steps, 0.479/0.481)</strong>, exact geodesic BTF spans <strong>41.22× (11/11 steps, 0.523)</strong> with β<sub>in</sub>=1.003→0.978; 3D directional vector EFE matches isotropic EFE to <strong>0.18%–0.29%</strong>.</td>
+      <td><strong>Gate 1 PASS:</strong> <i>R</i><sub>max</sub>=6,400→12,800 shifts Δ<i>H</i>=<strong>0.055%</strong>, Δ<i>p</i>=<strong>0.00057</strong> (63× drop), β<sub>out</sub>=<strong>1.999</strong>. <strong>Gate 2 PASS:</strong> <i>p</i><sub>prop</sub> spans <strong>28.64× (10 steps)</strong>, geodesic BTF spans <strong>41.22× (11/11 steps, 0.523)</strong>; 3D directional vector EFE matches isotropic EFE to <strong>0.18%–0.29%</strong>.</td>
+    </tr>
+    <tr class="hi">
+      <td><span class="badge b-pass">PASS (AQUAL)</span><br><span class="badge b-excl" style="margin-top:2pt;">FAIL (Bare Dyn z)</span></td>
+      <td><strong>Live 3D Binary Orbits, Screening &amp; EFE Switch (Sec 10, New in v6)</strong></td>
+      <td><strong>Elliptic Quasi-Static PASS:</strong> Exact <i>R</i>=3,200 screening <i>S</i>=<strong>0.533</strong> (Milgrom 0.530), direct two-body EFE switch β<sub>bin</sub>=<strong>1.004→1.966</strong>; live 3D binary completes <strong>1.02 rev</strong> (<i>dH</i>=0.07%, 99.92% Q), flat ratio <strong><i>v</i>(18)/<i>v</i>(12)=0.9909</strong> (<code>Ref</code>=0.874), live BTF <strong><i>p</i>=0.4809</strong>, naive unscreened overshoots 2.4× (<i>D</i>→28.4), 2:1 unequal-mass orbits. <strong>Bare-SE Dyn Clock FAIL:</strong> <code>v11</code> has <i>c<sub>z</sub></i>=√(2μ)&lt;<i>v</i><sub>orb</sub> → supersonic Cherenkov inspiral (<code>Ref</code> orbits cleanly).</td>
     </tr>
     <tr>
       <td><span class="badge b-excl">FAIL (Deriv.)</span><br><span class="badge b-pass" style="margin-top:2pt;">ANSATZ</span></td>
       <td>Conformal Single-Metric Lensing (Fixed γ=1.00)</td>
-      <td>σ = −γ <i>s z</i> is <strong>FAIL</strong> as a zero-calibration derivation (phenomenological ansatz only). Native 3-level convergence at fixed γ=1.00: <i>D</i><sub>rul</sub>/<i>D</i><sub>clk</sub> = 0.907 → 1.087 → <strong>1.128 (Split-2, ruler 53.11%)</strong>; <code>Ref SE</code> gives 1.132, while <code>v11</code> supplies a <strong>51.0× deflection boost</strong>.</td>
+      <td>σ = −γ <i>s z</i> is <strong>FAIL</strong> as a zero-calibration derivation (phenomenological ansatz). Split-2 converges to <i>D</i><sub>rul</sub>/<i>D</i><sub>clk</sub> = <strong>1.128 (ruler 53.11%)</strong>, shared by <code>Ref SE</code> (1.132); <code>v11</code> supplies a <strong>51.0× deflection boost</strong>.</td>
     </tr>
     <tr>
       <td><span class="badge b-open">OPEN</span></td>
-      <td>Binary Orbits, Quantitative Self-EFE &amp; First Principles</td>
-      <td>IR cutoff is now cleared, unlocking artifact-free binary orbits; microscopic derivation of <i>b</i>=0 / γ=1 / <i>a</i><sub>0</sub>, physical cosmological origin of <i>g</i><sub>ext</sub>, and quantitative Self-EFE remain <strong>OPEN</strong>.</td>
+      <td><i>v</i>12 Wave-Speed Decoupling, First Principles &amp; Self-EFE</td>
+      <td>Microscopic derivation of <i>b</i>=0 / γ=1 / <i>a</i><sub>0</sub>, cosmological origin of <i>g</i><sub>ext</sub>, decoupling clock-wave speed from MOND softening (<i>c<sub>z</sub></i>≈<i>c</i>≫<i>v</i><sub>orb</sub>), and quantitative Self-EFE remain <strong>OPEN</strong>.</td>
     </tr>
   </tbody>
 </table>
@@ -1170,40 +1206,130 @@ def main():
   </div>
 </div>
 
-<!-- ==================== SECTION 10: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
-<h2><span class="sec-num">10 /</span> Honest Summary, QST v12 Roadmap &amp; Reproducibility</h2>
+<!-- ==================== SECTION 10: LIVE 3D TWO-PLANET BINARY ORBIT AUDIT ==================== -->
+<div class="page-break"></div>
+<h2><span class="sec-num">10 /</span> Flat-ℝ³ Live 3D Free-Matter Two-Planet Binary Orbit Audit (<i>s</i>=0.003, γ=1.00, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>)</h2>
 
-<div class="two-col" style="font-size:8.1pt; line-height:1.36;">
+<p style="font-size:8.05pt; line-height:1.36;">With the Sec 09 Gate 1 + Gate 2 IR cutoff cleared, we place <strong>two full-DOF 3D free-matter Q-ball planets</strong> into mutual orbit on flat ℝ³ across two complementary layers: (A) an <strong>exact 3D axisymmetric two-body force &amp; EFE-switch audit</strong> (<code>test_binary_static_forces.py</code>, <i>R</i><sub>max</sub>=3,200; analytic FD gradient error 8.4×10<sup>−11</sup>, 1-body <i>H</i><sub>2D</sub> vs. <i>H</i><sub>1D</sub> match 0.29%, residual 3.9×10<sup>−11</sup>); and (B) an <strong>OpenMP-accelerated 3D live free-matter binary-orbit engine</strong> (<code>binary_orbit_3d.c</code> + <code>run_binary_orbits_3d.py</code>; graded 3D grid <i>h</i>=0.65, <i>R</i><sub>max</sub>=150–160, using a wide inner box <i>L</i><sub>in</sub>=17.55 for all wide-radius orbits to guarantee zero wall bounce; time-reversible symmetric midpoint integrator verified on single-planet glide with zero drag, Δ<i>H</i>=0.010%, and FD errors <i>z</i>=8.7×10<sup>−8</sup>, <i>r</i>=2.2×10<sup>−8</sup>).</p>
+
+<h3 style="margin:3.5pt 0 2pt 0;">10.1 Exact 3D Two-Body Force Audit (<i>R</i><sub>max</sub>=3,200): Milgrom Screening, Flat Speed, BTF &amp; EFE Switch</h3>
+<table style="font-size:7.15pt; margin:2pt 0 4.5pt 0;">
+  <thead>
+    <tr>
+      <th style="width:23%;">Exact 3D Two-Body Test (<i>R</i>=3,200)</th>
+      <th style="width:36%;">QST v11 (<i>b</i>=0, <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>)</th>
+      <th style="width:27%;">Newtonian Control <code>Ref SE</code> (<i>b</i>=1, <i>s</i>=0.03)</th>
+      <th style="width:14%;">Benchmark / Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="hi">
+      <td><strong>Separation Law (<i>D</i>=12→40, 3.33×)</strong></td>
+      <td><i>v</i><sub>orb</sub> = <strong>0.07389 → 0.07382 (0.15% flat)</strong>; β<sub>bin</sub> = 0.997–1.005</td>
+      <td><i>v</i><sub>orb</sub> = 0.03656 → 0.02001 (exact <i>D</i><sup>−1/2</sup>); β<sub>bin</sub> = 1.997–2.006</td>
+      <td><span class="badge b-pass">PASS</span><br>β=1 vs 2</td>
+    </tr>
+    <tr class="hi">
+      <td><strong>Milgrom Screening <i>S</i><sub>screen</sub></strong></td>
+      <td>Normalized 0.512; exact d<i>H</i><sub>int</sub>/d<i>D</i> gives <strong><i>S</i> = 0.533</strong> (Milgrom 1994 exact virial ⅔(2<sup>3/2</sup>−2)·<i>N</i> ≈ <strong>0.530</strong>, &lt;1% match)</td>
+      <td><i>S</i> = 0.955 (d<i>H</i><sub>int</sub>/d<i>D</i> ratio 0.992, zero screening)</td>
+      <td><span class="badge b-pass">PASS</span><br>&lt;1% match</td>
+    </tr>
+    <tr>
+      <td><strong>Binary BTF (<i>Q</i>=150→300→600)</strong></td>
+      <td>d ln <i>v</i><sub>orb</sub>² / d ln <i>H</i><sub>tot</sub> = <strong>0.5053, 0.5046</strong></td>
+      <td>1.0213, 1.0188</td>
+      <td><span class="badge b-pass">PASS</span><br>0.50 vs 1.00</td>
+    </tr>
+    <tr>
+      <td><strong>Unequal Mass &amp; Newton's 3rd Law</strong></td>
+      <td><i>Q</i>=400+200 (N3 err 1.42%, <i>S</i>=0.560); 300+100 (2.37%, <i>S</i>=0.602)</td>
+      <td>—</td>
+      <td><span class="badge b-pass">PASS</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>Direct Two-Body EFE Switch (<i>D</i>=20→28)</strong></td>
+      <td><i>g</i><sub>ext</sub>=3×10<sup>−5</sup>→3×10<sup>−3</sup>: <strong>β<sub>bin</sub>=1.004→1.017→1.108→1.580→1.966</strong>; <i>S</i>: 0.49→0.90</td>
+      <td>Locked at β<sub>bin</sub> = 2.00</td>
+      <td><span class="badge b-pass">PASS</span><br>MOND→Newton</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 style="margin:3.5pt 0 2pt 0;">10.2 Full 3D Live Free-Matter Two-Planet Binary Suite (9 Wall-Free Runs)</h3>
+<table style="font-size:7.0pt; margin:2pt 0 4.5pt 0;">
+  <thead>
+    <tr>
+      <th style="width:27%;">3D Live Binary Run</th>
+      <th class="num" style="width:7%;">Orbits</th>
+      <th class="num" style="width:14%;"><i>D</i>(<i>t</i>) Range</th>
+      <th class="num" style="width:7%;">Ecc.</th>
+      <th class="num" style="width:9%;"><i>v</i><sub>eff</sub></th>
+      <th class="num" style="width:13%;">max <i>dH</i> / <i>dQ</i></th>
+      <th style="width:23%;">Key Dynamical Finding</th>
+    </tr>
+  </thead>
+  <tbody>
+    {bin_rows_html}
+  </tbody>
+</table>
+
+<h3 style="margin:3.5pt 0 1.5pt 0;">10.3 Honest Physical Discovery (<code>v11 → v12</code>): Bare-SE Supersonic Scalar Cherenkov Drag</h3>
+<div class="callout-warn" style="padding:4pt 8pt; margin:2pt 0 3.5pt 0; font-size:7.8pt; line-height:1.35;">
+  <strong>The final two rows of Table 10.2 expose real Hamiltonian physics (not numerical error; total energy holds to 0.026%–0.029% in both):</strong>
+  When the bare SE clock kinetic term ½ <i>p<sub>z</sub></i>²/<i>m</i> is evolved dynamically via simultaneous RK4 alongside live matter, the clock-wave speed is governed by the stiffness μ(<i>g</i>) as <i>c<sub>z</sub></i> = √(2μ). In <code>Ref SE (b=1)</code>, μ=1 gives <i>c<sub>z</sub></i>=√2 ≫ <i>v</i><sub>orb</sub>=0.035 (Mach 0.025), matching the elliptic orbit cleanly (ecc=0.024). In deep-MOND <code>v11 (b=0)</code>, however, μ ≈ <i>C̄ g/g</i><sub>*</sub> yields <strong>(<i>v</i><sub>orb</sub>/<i>c<sub>z</sub></i>)² ≈ (<i>g</i><sub>*</sub>/<i>C̄</i>) <i>R</i><sub>orb</sub> ≈ 0.745 <i>R</i><sub>orb</sub> &gt; 1</strong> (independent of <i>Q</i> and <i>s</i>!). At <i>R</i><sub>orb</sub>=6, each <code>v11</code> planet outruns its own gravitational wake <strong>supersonically</strong>, radiating scalar Cherenkov waves and spiraling into a merger by <i>t</i>&lt;200. Real galaxies lie at <i>R a</i><sub>0</sub>/<i>c</i>² ~ 10<sup>−6</sup> ≪ 1 (deeply subsonic elliptic AQUAL limit); thus <code>v11</code> passes every quasi-static binary test cleanly, while <code>v12</code> must decouple clock-wave propagation speed from MOND softening (restoring <i>c<sub>z</sub></i> ≈ <i>c</i> ≫ <i>v</i><sub>orb</sub>) for fully dynamical relativistic binaries.
+</div>
+
+<div class="page-break"></div>
+<div class="fig-box" style="margin:2pt 0 5pt 0;">
+  <img src="data:image/png;base64,{fig7_b64}" alt="QST v11 Two-Planet Live 3D Binary Orbit Audit 6-Panel Summary">
+  <div class="fig-cap">
+    <strong>Figure 7 | QST v11 Flat-ℝ³ Two-Planet Live 3D Binary Orbit Audit 6-Panel Summary (<code>test_binary_static_forces.py</code> + <code>run_binary_orbits_3d.py</code>):</strong>
+    (A) Live 3D orbital trajectories in the xy-plane (<code>v11 D=12</code> 1.02 orbits, <code>v11 D=18</code> 0.68 orbits, 2:1 unequal-mass <code>Q=600+300</code> concentric circles, and the naive unscreened control flying wide);
+    (B) Separation <i>D</i>(<i>t</i>) and conservation: screened orbits hold tightly (<i>dH</i>=0.070%, 99.92% Q retention), while naive unscreened speed overshoots 2.4× to <i>D</i>=28.4, directly proving Milgrom's 0.55× screening;
+    (C) Normalized orbital speed vs. separation: live 3D <code>v11</code> measures <i>v</i>(18)/<i>v</i>(12)=0.991 (matching flat MOND 1.00) vs. Keplerian decline in <code>Ref b=1</code> (0.874);
+    (D) Binary Baryonic Tully–Fisher (BTF): exact 3D slope 0.505 and live 3D slope 0.481 (vs. Newtonian 1.019);
+    (E) Direct two-body EFE switch: raising <i>g</i><sub>ext</sub> smoothly shifts β<sub>bin</sub> from 1.004 to 1.966 and <i>S</i><sub>screen</sub> from 0.49 to 0.90;
+    (F) Honest bare-SE dynamical clock diagnosis: elliptic <code>v11</code> and bare-SE dynamical <code>Ref b=1</code> (<i>c<sub>z</sub></i>=√2) orbit stably, whereas bare-SE dynamical <code>v11</code> suffers supersonic Cherenkov inspiral (<i>c<sub>z</sub></i>&lt;<i>v</i><sub>orb</sub>).
+  </div>
+</div>
+
+<!-- ==================== SECTION 11: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
+<h2 style="margin-top:5pt;"><span class="sec-num">11 /</span> Honest Summary, QST v12 Roadmap &amp; Reproducibility</h2>
+
+<div class="two-col" style="font-size:7.75pt; line-height:1.33;">
   <div>
-    <h4>Five Findings That Hold Up Numerically</h4>
-    <p>1. Original SE (<i>b</i>=1) strictly reduces to Newtonian 1/<i>r</i> gravity; 120, 1,440, and 17,280 published benchmarks reproduce to 6–10 digits, consistent with symmetry-free 3D Kuhn-tet FEM.<br>
-    2. Releasing matter in <code>v11</code> (<i>N</i>=48, <i>b</i>=0) admits short-time (<i>t</i>=30) stable localized planets; isotropic tet FEM drops 1,440-site Δ<i>H</i><sub>PN</sub> 47–85× and isolates the 2.16×10<sup>−4</sup> Regge floor.<br>
-    3. <strong>Fixed-<i>g</i><sub>ext</sub> IR Cutoff Cleared (v5 Milestone):</strong> Zero-vacuum-energy variational EFE cuts <i>R</i><sub>max</sub>→12,800 box drift by 63× (Δ<i>H</i>=0.055%, β<sub>out</sub>=1.999), and 3D directional vector EFE matches isotropic EFE to 0.18%–0.29%.<br>
-    4. <strong>Box-Converged MOND Plateau &amp; Geodesic BTF Double PASS:</strong> Weak-redshift <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> sustains [0.45, 0.55] over <strong>28.64× (<i>p</i><sub>prop</sub>) and 41.22× (<i>p</i><sub>BTF</sub>, 11/11 steps)</strong> with β<sub>in</sub>≈0.99.<br>
-    5. <code>v11</code> boosts massless wave lensing by 51× at <i>s</i>=0.03.</p>
+    <h4>Six Findings That Hold Up Numerically</h4>
+    <p>1. Original SE (<i>b</i>=1) strictly reduces to Newtonian 1/<i>r</i> gravity; 120, 1,440, and 17,280 benchmarks reproduce to 6–10 digits, consistent with symmetry-free 3D Kuhn-tet FEM.<br>
+    2. Releasing matter in <code>v11</code> (<i>N</i>=48, <i>b</i>=0) admits stable localized planets; isotropic tet FEM drops 1,440-site Δ<i>H</i><sub>PN</sub> 47–85× and isolates the 2.16×10<sup>−4</sup> Regge floor.<br>
+    3. <strong>Fixed-<i>g</i><sub>ext</sub> IR Cutoff Cleared (v5):</strong> Zero-vacuum-energy variational EFE cuts <i>R</i><sub>max</sub>→12,800 box drift 63× (Δ<i>H</i>=0.055%, β<sub>out</sub>=1.999); 3D vector EFE matches isotropic EFE to 0.18%–0.29%.<br>
+    4. <strong>Box-Converged MOND Plateau &amp; Geodesic BTF Double PASS:</strong> Weak-redshift <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> sustains [0.45, 0.55] over <strong>28.64× (<i>p</i><sub>prop</sub>) and 41.22× (<i>p</i><sub>BTF</sub>, 11/11 steps)</strong>.<br>
+    5. <strong>Live 3D Free-Matter Binary Orbits PASS (v6 Elliptic Limit):</strong> Full 1.02-orbit survival (<i>dH</i>=0.07%, 99.92% Q), exact Milgrom 0.533 screening, flat live speed ratio 0.991, live BTF 0.481, 2:1 unequal-mass orbits, and two-body EFE switch (β<sub>bin</sub>: 1.004→1.966).<br>
+    6. <code>v11</code> boosts massless wave lensing by 51× at <i>s</i>=0.03.</p>
   </div>
   <div>
-    <h4>Five Honest Failures &amp; Open Problems (OPEN / FAIL)</h4>
+    <h4>Six Honest Failures &amp; Open Problems (OPEN / FAIL)</h4>
     <p>1. <strong>Compact <i>S</i>³ Plateau <code>FAIL</code>:</strong> The <i>V</i>=120 600-cell lacks scale separation and cannot host a sustained MOND plateau.<br>
-    2. <strong>Honest Sec 08→09 Correction (<i>s</i>=0.03 Large-Box <code>FAIL</code>):</strong> Once <i>g</i><sub>ext</sub> removes the <i>R</i><sub>max</sub>=80 box shelter, <i>s</i>=0.03 enters deep redshift (<i>N</i><sub>0</sub>→0.07) and fails Gate 2; only weak-redshift (<i>s</i>≤0.003) clears both gates.<br>
-    3. <strong>Lensing Derivation <code>FAIL</code>:</strong> σ = −γ <i>s z</i> is a phenomenological ansatz; ~53:47 ratio is shared by <code>Ref SE</code>.<br>
-    4. <strong>Quantitative Self-EFE <code>OPEN</code>:</strong> Earlier 4-digit claim retracted; exact-timestamp ratios drift and <code>Ref SE</code> varies 16.5%.<br>
-    5. <strong>First-Principles Derivation <code>OPEN</code>:</strong> Microscopic derivation of <i>b</i>→0, γ≈1, <i>a</i><sub>0</sub>, and the cosmological origin of <i>g</i><sub>ext</sub> remains open.</p>
+    2. <strong>Honest Sec 08→09 Correction (<i>s</i>=0.03 Large-Box <code>FAIL</code>):</strong> Once <i>g</i><sub>ext</sub> removes the <i>R</i><sub>max</sub>=80 box shelter, <i>s</i>=0.03 enters deep redshift (<i>N</i><sub>0</sub>→0.07) and fails Gate 2; only weak-redshift (<i>s</i>≤0.003) passes both gates.<br>
+    3. <strong>Bare-SE Dynamical Clock Binary <code>FAIL</code> (New in v6):</strong> Original ½<i>p<sub>z</sub></i>²/<i>m</i> makes <code>v11</code> supersonic (<i>c<sub>z</sub></i>&lt;<i>v</i><sub>orb</sub>) at <i>g</i><sub>*</sub>=1, driving scalar Cherenkov inspiral; requires wave-speed decoupling in <code>v12</code>.<br>
+    4. <strong>Lensing Derivation <code>FAIL</code>:</strong> σ = −γ <i>s z</i> is a phenomenological ansatz; ~53:47 ratio is shared by <code>Ref SE</code>.<br>
+    5. <strong>Quantitative Self-EFE <code>OPEN</code>:</strong> Exact-timestamp ratios drift and <code>Ref SE</code> also varies 16.5%.<br>
+    6. <strong>First-Principles Derivation <code>OPEN</code>:</strong> Microscopic derivation of <i>b</i>→0, γ≈1, <i>a</i><sub>0</sub>, and cosmological origin of <i>g</i><sub>ext</sub> remains open.</p>
   </div>
 </div>
 
 <div class="page-break"></div>
-<h3>10.1 Four Priority Directions Toward <code>QST v12</code></h3>
+<h3>11.1 Four Priority Directions Toward <code>QST v12</code></h3>
 <ol>
-  <li><strong>Flat-ℝ³ Binary-Star Real-Time Orbits &amp; Two-Body EFE (Now Ready):</strong> Using the Gate 1 + Gate 2 verified parameters (<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>), run long-time (<i>t</i> ≥ 200) binary orbits on flat ℝ³ to directly measure two-body MOND orbital velocity scaling (BTF), mutual External Field Effect (EFE), and Weak Equivalence Principle free-fall without box-size artifacts.</li>
-  <li><strong>First-Principles Microscopic Derivation (Primary <code>OPEN</code>):</strong> Execute the <code>v11</code> Sec 30 Hessian coarse-graining test to determine whether microscopic Spinor Ether naturally generates the <i>b</i>→0 branching tree and conformal single-metric coupling without ad-hoc deletion of <i>b</i> or hand-inserted σ = −γ <i>s z</i>.</li>
+  <li><strong>Decouple Clock-Wave Speed from MOND Softening (Primary Dynamical Task Identified in v6):</strong> Modify the clock kinetic inertia (e.g., μ(<i>g</i>)-scaled inertia <i>m<sub>z</sub></i> ∝ μ(<i>g</i>) or a relativistic bimetric light-speed sector <i>c<sub>z</sub></i> = <i>c</i>) so fully dynamical (<i>z</i>, <i>p<sub>z</sub></i>) deep-MOND binaries remain deeply subsonic (<i>v</i><sub>orb</sub>/<i>c<sub>z</sub></i> ≪ 1), eliminating scalar Cherenkov drag and enabling gravitational-radiation audits.</li>
+  <li><strong>First-Principles Microscopic Derivation (Primary Theoretical <code>OPEN</code>):</strong> Execute the <code>v11</code> Sec 30 Hessian coarse-graining test to determine whether microscopic Spinor Ether naturally generates the <i>b</i>→0 branching tree and conformal single-metric coupling without ad-hoc deletion of <i>b</i> or hand-inserted σ = −γ <i>s z</i>.</li>
   <li><strong>Cosmological Origin of the Ambient Field <i>g</i><sub>ext</sub>:</strong> Connect the prescribed ambient gradient <i>g</i><sub>ext</sub> self-consistently to neighboring galaxy-cluster fields or the cosmic Hubble expansion scale <i>cH</i><sub>0</sub>, testing physical uniqueness of the large-scale boundary condition.</li>
   <li><strong>Independent Physical Calibration of <i>a</i><sub>0</sub>:</strong> Establish a non-fitted map from dimensionless model parameters (<i>s</i>, <i>g</i><sub>*</sub>, η, ℓ<sub>0</sub>) to physical constants (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>).</li>
 </ol>
 
-<h3>10.2 Complete Reproducibility Script Suite</h3>
-<p>All scripts, raw JSON datasets, and high-resolution figures are archived in <code>/home/antigravity/qst_v11_planet_test/</code>:</p>
-<div class="cmd-block" style="font-size:6.6pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>11.2 Complete Reproducibility Script Suite</h3>
+<p>All scripts, C 3D binary engine, raw JSON datasets, and high-resolution figures are archived in <code>/home/antigravity/qst_v11_planet_test/</code> and on GitHub at <code>eddyMayaC/qst-v11-planet-audit</code>:</p>
+<div class="cmd-block" style="font-size:6.35pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py               # Benchmark reproduction (6-10 digits) + 120-site v11 planet solve
 /usr/bin/python3 find_true_minimum.py              # Off-vertex true minimum (n_neg=0), b_c ≈ 0.062 &amp; low-Q scan
 /usr/bin/python3 offvertex_and_freeQ_scaling.py    # 120-site true-min 3D RK4 survival + free-matter MOND scaling
@@ -1221,9 +1347,12 @@ def main():
 /usr/bin/python3 finish_split2_lensing_and_save.py # [Sec 07] Split-2 native lensing (Lanczos 200) &amp; JSON export
 /usr/bin/python3 test_flat_space_plateau.py        # [Sec 08] Flat R^3 (30,330x) sparse Newton + 3D Kuhn-tet check
 /usr/bin/python3 test_efe_ir_cutoff.py             # [Sec 09] Fixed g_ext IR cutoff (Gate 1 + Gate 2 + 3D vector EFE)
+/usr/bin/python3 test_binary_static_forces.py      # [Sec 10] Exact R_max=3,200 3D two-body forces, screening &amp; EFE
+gcc -O3 -fopenmp -march=native -shared -fPIC binary_orbit_3d.c -o libbinary3d.so -lm
+OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 2
 /usr/bin/python3 plot_results.py &amp;&amp; /usr/bin/python3 plot_hurdles.py &amp;&amp; /usr/bin/python3 plot_frozen_audit.py &amp;&amp; \\
 /usr/bin/python3 plot_split2_plateau.py &amp;&amp; /usr/bin/python3 plot_flat_space_plateau.py &amp;&amp; \\
-/usr/bin/python3 plot_efe_ir_cutoff.py</div>
+/usr/bin/python3 plot_efe_ir_cutoff.py &amp;&amp; /usr/bin/python3 plot_binary_orbits.py</div>
 
 </body>
 </html>

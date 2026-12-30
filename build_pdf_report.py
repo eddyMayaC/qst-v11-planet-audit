@@ -46,6 +46,8 @@ def main():
     sp2 = load_json("split2_highQ_plateau.json")
     flt = load_json("flat_space_plateau_audit.json")
     efe = load_json("efe_ir_cutoff_audit.json")
+    bstat = load_json("binary_static_forces_audit.json")
+    borb = load_json("binary_orbits_3d_audit.json")
 
     fig1_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_planet_test_summary.png"))
     fig2_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_hurdles_summary.png"))
@@ -53,6 +55,35 @@ def main():
     fig4_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_split2_highQ_plateau.png"))
     fig5_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_flat_space_plateau.png"))
     fig6_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_efe_ir_cutoff.png"))
+    fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
+
+    # Build Live 3D Binary Orbit table rows HTML (from binary_orbits_3d_audit.json)
+    bin_run_specs = [
+        ("v11_D12_Q300_screened",        "v11 等質量 D=12（Milgrom 屏蔽）", "hi",  "完整公轉 >1 圈，結構保留 99.92%"),
+        ("v11_D12_Q300_unscreened_ctrl", "v11 D=12 未屏蔽對照（單星速）",   "",    "飛甩至 D=28.4（2.4×），證 0.55× 屏蔽"),
+        ("v11_D18_Q300_screened",        "v11 寬距 D=18（1.5× 分離）",      "hi",  "實時平坦比 v(18)/v(12)=0.9909"),
+        ("v11_D12_Q600_btf",             "v11 雙倍質量 Q=600+600（D=12）",  "hi",  "實時雙星 BTF：p_BTF = 0.4809"),
+        ("v11_D15_Q600_Q300_unequal",    "v11 2:1 不等質量 Q=600+300",      "",    "v2/v1=1.98，同心互繞守動量"),
+        ("ref_D12_Q300_kepler",          "Ref SE (b=1) 牛頓對照 D=12",      "",    "緊密克卜勒圓軌（ecc=0.020）"),
+        ("ref_D18_Q300_kepler",          "Ref SE (b=1) 牛頓對照 D=18",      "",    "實時克卜勒減速 v(18)/v(12)=0.874"),
+        ("ref_D12_bare_dyn_clock",       "裸 SE 動態時鐘 (z,p_z)：Ref b=1", "",    "亞音速 c_z=√2≫v，零阻力穩轉"),
+        ("v11_D12_bare_dyn_clock",       "裸 SE 動態時鐘 (z,p_z)：v11 b=0", "bad", "超音速 c_z&lt;v，切倫科夫螺旋墜合"),
+    ]
+    bin_rows_html = ""
+    for key, label_zh, cls_name, note in bin_run_specs:
+        s = borb["runs"][key]["summary"]
+        cls = f' class="{cls_name}"' if cls_name else ""
+        orb_s = f"{s['n_orbits']:.2f}" if s["n_orbits"] > 0.01 else "墜合"
+        v_s = f"{s['v_circ_eff']:.5f}" if s["v_circ_eff"] > 1e-4 else "—"
+        bin_rows_html += (
+            f"<tr{cls}><td>{label_zh}</td>"
+            f"<td class='num'>{orb_s}</td>"
+            f"<td class='num'>[{s['D_min']:.2f}, {s['D_max']:.2f}]</td>"
+            f"<td class='num'>{s['eccentricity']:.3f}</td>"
+            f"<td class='num'>{v_s}</td>"
+            f"<td class='num'>{s['max_dH_pct']:.3f}% / {s['max_dQ_pct']:.3f}%</td>"
+            f"<td>{note}</td></tr>\n"
+        )
 
     # Build EFE Converged R_max=12800 Gate 2 consecutive local slope rows HTML
     efe_gate2_rows_html = ""
@@ -227,7 +258,7 @@ def main():
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 與 MOND 數值審核、平坦大域與固定外場紅外截斷報告 (v5)</title>
+<title>QST SE / VSS / v11 與 MOND 數值審核、固定外場紅外截斷與實時 3D 雙星公轉報告 (v6)</title>
 <style>
   @page {{
     size: A4;
@@ -243,7 +274,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 PLANET & EFE AUDIT (v5)  /  30 DEC 2026";
+      content: "v11 PLANET, EFE & BINARY AUDIT (v6)  /  30 DEC 2026";
       font-family: "Noto Sans CJK TC", sans-serif;
       font-size: 7.5pt;
       color: #0d5c63;
@@ -513,63 +544,68 @@ def main():
 </div>
 
 <div class="title-block">
-  <h1>QST SE / VSS / v11 與 MOND 數值審核、平坦大域與固定外場紅外截斷報告</h1>
-  <div class="subtitle">總評：CONDITIONAL｜緊緻 <i>S</i>³ 失敗 → 平坦 ℝ³ 固定外場 <i>g</i><sub>ext</sub> 紅外截斷通過 Gate 1（盒子無關）＋ Gate 2（收斂平台 28.6×–41.2×）雙重審核</div>
+  <h1>QST SE / VSS / v11 與 MOND 數值審核、紅外截斷與實時 3D 雙星公轉報告</h1>
+  <div class="subtitle">總評：CONDITIONAL｜固定外場 <i>g</i><sub>ext</sub> 雙關 PASS → 實時 3D 活體雙星公轉通過準靜態 MOND 檢驗，並揭露裸 SE 動態時鐘超音速阻力</div>
   <div class="meta-line">
     對象文獻：QST SE v2.0 / v2.1、Rie-NS v0.1、VSS v0.10、SE–VSS–MOND v0.1、QST v11（Eddy Chow）
-    &nbsp;|&nbsp; 計算環境：600-cell（120 / 1,440 / 17,280 點）+ 平坦 ℝ³（<i>R</i><sub>max</sub>=40–12,800 + 3D 向量 EFE），修訂版 v5
+    &nbsp;|&nbsp; 計算環境：600-cell（120–17,280 點）+ 平坦 ℝ³（<i>R</i><sub>max</sub>=40–12,800 + 全 3D 活體雙星引擎），修訂版 v6
   </div>
 </div>
 
-<div class="callout-warn" style="padding:5.5pt 9pt; margin:6pt 0 7pt 0; font-size:8.6pt; line-height:1.42;">
-  <strong>總評（CONDITIONAL）與 v5 核心更新（含第 08→09 節誠實修正）：</strong>
-  承接 v4 發現純 <i>b</i>=0 深 MOND 對數勢會隨外邊界 <i>R</i><sub>max</sub> 持續漂移的問題，本版新增<strong>第 09 節：變分零真空能固定外場 <i>g</i><sub>ext</sub>（EFE）紅外截斷兩關審核（<i>R</i><sub>max</sub>=200→12,800＋3D 向量 EFE 交叉驗證）</strong>。引入 <i>g</i><sub>ext</sub> 後，遠場於 <i>r</i> &gt; <i>r</i><sub>EFE</sub> 乾淨轉為 1/<i>r</i>²（β<sub>out</sub>=1.994–1.999），所有物理量呈精確 <i>O</i>(1/<i>R</i><sub>max</sub>) 收斂；但<strong>誠實修正</strong>第 08 節結論：原凍結 <i>s</i>=0.03, γ=1 在大盒收斂後因深紅移（<i>N</i><sub>0</sub>→0.07）於 Gate 2 <strong>FAIL</strong>（第 08 節 9.42× 受限於 <i>R</i><sub>max</sub>=80 小盒遮蔽）。改於星系弱紅移區 <strong><i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup></strong>，則達成 <strong>Gate 1（Δ<i>H</i>=0.055%, Δ<i>p</i>=0.00057，較無截斷降 63×）與 Gate 2（<i>p</i><sub>prop</sub> 跨 28.64×、測地線 BTF 跨 41.22× 全部 11/11 步階聯合 β 雙 PASS）</strong>，正式具備無盒子偽影之雙星軌道條件。
+<div class="callout-warn" style="padding:4.8pt 8.5pt; margin:5pt 0 6pt 0; font-size:8.15pt; line-height:1.38;">
+  <strong>總評（CONDITIONAL）與 v6 核心更新：</strong>
+  承接 v5 通過固定外場 <i>g</i><sub>ext</sub> 紅外截斷雙關（<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>），本版新增<strong>第 10 節：平坦 ℝ³ 兩顆活體自由物質星球雙星公轉審計</strong>（含 <i>R</i><sub>max</sub>=3,200 精確 3D 兩體力場／EFE 開關，與 OpenMP 全 3D 實時雙星 9 組對照模擬）。結果一喜一警：（1）在<strong>橢圓準靜態 AQUAL–QST 極限</strong>下，雙星全項 <strong>PASS</strong> — 精確測得 Milgrom 非線性雙體屏蔽 <i>S</i>=<strong>0.533</strong>（理論 0.530）、實時平坦比 <strong><i>v</i>(18)/<i>v</i>(12)=0.9909</strong>（牛頓 <code>Ref</code> 降為 0.874）、實時雙星 BTF <strong><i>p</i><sub>BTF</sub>=0.4809</strong>、2:1 不等質量同心互繞與直接雙星 EFE 開關（β<sub>bin</sub>: 1.004→1.966）；（2）<strong>誠實物理發現：</strong>若啟用原版 SE 裸動態時鐘 (<i>z</i>, <i>p<sub>z</sub></i>)，<code>v11</code> 因軟化剛度導致時鐘波速 <i>c<sub>z</sub></i>=√(2μ) &lt; <i>v</i><sub>orb</sub>（超音速），產生標量切倫科夫阻力而在 <i>t</i>&lt;200 螺旋墜合（同配置 <code>Ref SE</code> 亞音速零阻力），為 <code>QST v12</code> 指明必須解耦時鐘波速與 MOND 軟化。
 </div>
 
-<h3 style="margin:5pt 0 3pt 0;">全案審核與緊緻 <i>S</i>³ / 平坦 ℝ³ / 固定外場 EFE 統一實測總覽</h3>
-<table style="font-size:7.65pt; margin:3pt 0 5pt 0;">
+<h3 style="margin:4.5pt 0 2.5pt 0;">全案審核與緊緻 <i>S</i>³ / 平坦 ℝ³ / 固定外場 EFE / 實時 3D 雙星統一實測總覽</h3>
+<table style="font-size:7.2pt; margin:2.5pt 0 4pt 0;">
   <thead>
     <tr>
       <th style="width:18%;">審核判定</th>
-      <th style="width:26%;">檢驗項目</th>
-      <th style="width:56%;">關鍵定量結果、誠實修正與物理結論（如實照記）</th>
+      <th style="width:25%;">檢驗項目</th>
+      <th style="width:57%;">關鍵定量結果、誠實修正與物理結論（如實照記）</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td><span class="badge b-pass">PASS</span></td>
       <td>連續極限與三層發表基準複現</td>
-      <td><i>b</i>=1 嚴格線性化為牛頓 1/<i>r</i>；120 / 1,440 / <strong>Split-2（17,280 點）</strong>全套發表基準 6–10 位吻合；平坦 ℝ³ 3D Kuhn 四面體（58,560 單元）與 1D 徑向解 <i>H</i> 差 1.05%、<i>N</i><sub>0</sub> 差 0.33%。</td>
+      <td><i>b</i>=1 嚴格線性化為牛頓 1/<i>r</i>；120 / 1,440 / <strong>Split-2（17,280 點）</strong>基準 6–10 位吻合；平坦 ℝ³ 3D Kuhn 四面體（58,560 單元）與 1D 徑向解 <i>H</i> 差 1.05%、<i>N</i><sub>0</sub> 差 0.33%。</td>
     </tr>
     <tr>
       <td><span class="badge b-pass">NUM PASS</span></td>
       <td>自由物質存活、移動與位壘收斂</td>
-      <td>短時間 <i>t</i>=30 3D RK4 穩固（漂移 &lt; 4×10<sup>−7</sup>）；1,440 點 <i>k</i>=0.05/0.10 無阻滯滑行（+0.570/+1.130）。位壘 Δ<i>H</i><sub>PN</sub> 由 0.02352 → 0.000276 → <strong>0.000216（Split-2）</strong>，觸及平面 Regge 曲率底線。</td>
+      <td>短時間 <i>t</i>=30 3D RK4 穩固（漂移 &lt; 4×10<sup>−7</sup>）；1,440 點 <i>k</i>=0.05/0.10 無阻滯滑行；位壘 Δ<i>H</i><sub>PN</sub> 由 0.02352 → 0.000276 → <strong>0.000216（Split-2）</strong>，觸及平面 Regge 底線。</td>
     </tr>
     <tr class="bad">
       <td><span class="badge b-excl">FAIL (S³ 平台)</span></td>
       <td>緊緻 600-cell（體積 120）高 <i>Q</i> 平台</td>
-      <td>Split-2 帶內僅 <i>Q</i>=60→120（<strong><i>H</i><sub>span</sub> = 1.859 &lt; 2.0</strong>），全程單調跌穿 0.50（1.32→−2.92）；星球佔 37% <i>S</i>³ 體積（44/120），被低 <i>Q</i> 解域與高 <i>Q</i> 飽和雙牆夾擠。</td>
+      <td>Split-2 帶內僅 <i>Q</i>=60→120（<strong><i>H</i><sub>span</sub> = 1.859 &lt; 2.0</strong>），全程單調跌穿 0.50；星球佔 37% <i>S</i>³ 體積（44/120），被低 <i>Q</i> 解域與高 <i>Q</i> 飽和雙牆夾擠。</td>
     </tr>
     <tr>
       <td><span class="badge b-crit">REVISED</span><br><span class="badge b-excl" style="margin-top:2pt;">s=0.03 FAIL</span></td>
-      <td>平坦 ℝ³ 無截斷（Sec 08）→ 固定外場 <i>g</i><sub>ext</sub> 收斂修正（Sec 09）</td>
-      <td>無截斷 <i>g</i><sub>ext</sub>=0 在 <i>R</i><sub>max</sub>=6,400→12,800 仍漂移 Δ<i>H</i>=6.87%、Δ<i>p</i>=0.0357（Gate 1 <strong>FAIL</strong>）。加 <i>g</i><sub>ext</sub>=5×10<sup>−4</sup> 收斂至 <i>R</i><sub>max</sub>=12,800 後，原 <strong><i>s</i>=0.03, γ=1</strong> 因深紅移（<i>N</i><sub>0</sub>=0.75→0.07）於 Gate 2 <strong>FAIL</strong>（<i>s</i>=0.03, γ=0 亦僅 2.48× FAIL）；<strong><i>s</i>=0.01, γ=1</strong> 為臨界（<i>r</i>=20 PASS 4.82×、<i>r</i>=12 FAIL 3.40×）。</td>
+      <td>平坦 ℝ³ 無截斷 → 固定外場 <i>g</i><sub>ext</sub> 收斂修正（Sec 08→09）</td>
+      <td>無截斷 <i>g</i><sub>ext</sub>=0 在 <i>R</i><sub>max</sub>=6,400→12,800 仍漂移 Δ<i>H</i>=6.87%、Δ<i>p</i>=0.0357（Gate 1 <strong>FAIL</strong>）。收斂至 <i>R</i><sub>max</sub>=12,800 後，原 <strong><i>s</i>=0.03, γ=1</strong> 因深紅移（<i>N</i><sub>0</sub>→0.07）於 Gate 2 <strong>FAIL</strong>。</td>
     </tr>
     <tr class="hi">
       <td><span class="badge b-pass">DOUBLE PASS</span><br><span class="badge b-pass" style="margin-top:2pt;">Gate 1 + 2</span></td>
       <td>弱紅移固定外場截斷（<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>）與 3D 向量 EFE</td>
-      <td><strong>Gate 1 嚴格 PASS：</strong><i>R</i><sub>max</sub>=6,400→12,800 變化 Δ<i>H</i>=<strong>0.055%</strong>、Δ<i>N</i><sub>0</sub>=<strong>0.110%</strong>、Δ<i>p</i>=<strong>0.00057</strong>（降 63×），外區 β<sub>out</sub>=<strong>1.994–1.999</strong>。<strong>Gate 2 全項 PASS：</strong><i>p</i><sub>prop</sub> 跨 <strong>28.64×（10 步階, 0.479/0.481）</strong>、精確測地線 BTF 跨 <strong>41.22×（11/11 步階全中, 0.523）</strong>，內區 β<sub>in</sub>=1.003→0.978；3D 真向量 EFE 與等向 EFE 吻合 <strong>0.18%–0.29%</strong>。</td>
+      <td><strong>Gate 1 PASS：</strong><i>R</i><sub>max</sub>=6,400→12,800 變化 Δ<i>H</i>=<strong>0.055%</strong>、Δ<i>p</i>=<strong>0.00057</strong>（降 63×），β<sub>out</sub>=<strong>1.999</strong>。<strong>Gate 2 PASS：</strong><i>p</i><sub>prop</sub> 跨 <strong>28.64×（10 步階）</strong>、測地線 BTF 跨 <strong>41.22×（11/11 步階, 0.523）</strong>；3D 真向量 EFE 吻合 <strong>0.18%–0.29%</strong>。</td>
+    </tr>
+    <tr class="hi">
+      <td><span class="badge b-pass">PASS (AQUAL)</span><br><span class="badge b-excl" style="margin-top:2pt;">FAIL (裸動態 z)</span></td>
+      <td><strong>實時 3D 雙星公轉、屏蔽與 EFE 開關（Sec 10, v6 新增）</strong></td>
+      <td><strong>橢圓準靜態全項 PASS：</strong><i>R</i>=3,200 精確屏蔽 <i>S</i>=<strong>0.533</strong>（Milgrom 0.530）、直接雙星 EFE 開關 β<sub>bin</sub>=<strong>1.004→1.966</strong>；實時 3D 活體雙星完成 <strong>1.02 圈</strong>（<i>dH</i>=0.07%, 留存 99.92%）、平坦速度比 <strong><i>v</i>(18)/<i>v</i>(12)=0.9909</strong>（<code>Ref</code>=0.874）、實時 BTF <strong><i>p</i>=0.4809</strong>、未屏蔽對照飛甩 2.4×（<i>D</i>→28.4）、2:1 不等質量互繞。<strong>裸 SE 動態時鐘 FAIL：</strong><code>v11</code> 因 <i>c<sub>z</sub></i>=√(2μ)&lt;<i>v</i><sub>orb</sub> 產生超音速阻力墜合（<code>Ref</code> 零阻力）。</td>
     </tr>
     <tr>
       <td><span class="badge b-excl">FAIL (導出)</span><br><span class="badge b-pass" style="margin-top:2pt;">ANSATZ</span></td>
       <td>共形單度規透鏡（固定 γ=1.00）</td>
-      <td>σ = −γ <i>s z</i> 作為導出判 <strong>FAIL</strong>（唯象擬設）。固定 γ=1.00 三層收斂：<i>D</i><sub>rul</sub>/<i>D</i><sub>clk</sub> = 0.907 → 1.087 → <strong>1.128（Split-2, 尺子 53.11%）</strong>；<code>Ref SE</code> 亦得 1.132，<code>v11</code> 貢獻為 <strong>51.0× 偏折放大</strong>。</td>
+      <td>σ = −γ <i>s z</i> 作為導出判 <strong>FAIL</strong>（唯象擬設）。Split-2 收斂至 <i>D</i><sub>rul</sub>/<i>D</i><sub>clk</sub> = <strong>1.128（尺子 53.11%）</strong>，<code>Ref SE</code> 亦得 1.132；<code>v11</code> 獨有貢獻為 <strong>51.0× 偏折放大</strong>。</td>
     </tr>
     <tr>
       <td><span class="badge b-open">OPEN</span></td>
-      <td>雙星軌道、定量 Self-EFE 與第一原理</td>
-      <td>紅外截斷已完成，可啟動無偽影雙星軌道模擬；惟微觀導出 <i>b</i>=0 / γ=1 / <i>a</i><sub>0</sub>、物理環境 <i>g</i><sub>ext</sub> 來源與定量 Self-EFE 仍列 <strong>OPEN</strong>。</td>
+      <td><i>v</i>12 波速解耦、第一原理與定量 Self-EFE</td>
+      <td>微觀導出 <i>b</i>=0 / γ=1 / <i>a</i><sub>0</sub>、物理環境 <i>g</i><sub>ext</sub> 來源、時鐘波速與 MOND 軟化解耦（使 <i>c<sub>z</sub></i>≈<i>c</i>≫<i>v</i><sub>orb</sub>）及定量 Self-EFE 仍列 <strong>OPEN</strong>。</td>
     </tr>
   </tbody>
 </table>
@@ -1170,40 +1206,130 @@ def main():
   </div>
 </div>
 
-<!-- ==================== SECTION 10: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
-<h2><span class="sec-num">10 /</span> 誠實總結、QST v12 待解清單與一鍵重現程式碼</h2>
+<!-- ==================== SECTION 10: LIVE 3D TWO-PLANET BINARY ORBIT AUDIT ==================== -->
+<div class="page-break"></div>
+<h2><span class="sec-num">10 /</span> 平坦 ℝ³ 兩顆活體自由物質星球雙星公轉審計（<i>s</i>=0.003, γ=1.00, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>）</h2>
 
-<div class="two-col" style="font-size:8.35pt; line-height:1.40;">
+<p style="font-size:8.35pt; line-height:1.39;">在通過第 09 節 Gate 1＋Gate 2 紅外截斷後，我們首度將<strong>兩顆全自由度 3D 自由物質 Q-ball 星球</strong>同時置入平坦 ℝ³ 空間進行實時雙星公轉測試，分為兩層：（A）<strong>精確 3D 軸對稱兩體力場與 EFE 開關</strong>（<code>test_binary_static_forces.py</code>，<i>R</i><sub>max</sub>=3,200，解析梯度誤差 8.4×10<sup>−11</sup>、1-體能量與 1D 吻合 0.29%、殘差 3.9×10<sup>−11</sup>）；（B）<strong>OpenMP 加速全 3D 活體雙星實時模擬引擎</strong>（<code>binary_orbit_3d.c</code> + <code>run_binary_orbits_3d.py</code>，分級 3D 網格 <i>h</i>=0.65、外域 <i>R</i><sub>max</sub>=150–160，大軌道組採寬內盒 <i>L</i><sub>in</sub>=17.55 消除任何邊界反彈；時間可逆對稱中點法於單星滑行驗證零網格阻力且 Δ<i>H</i>=0.010%、解析梯度誤差 <i>z</i>=8.7×10<sup>−8</sup>, <i>r</i>=2.2×10<sup>−8</sup>）。</p>
+
+<h3 style="margin:4pt 0 2pt 0;">10.1 精確 3D 兩體力場（<i>R</i><sub>max</sub>=3,200）：Milgrom 非線性屏蔽、平坦雙星速、BTF 與 EFE 開關</h3>
+<table style="font-size:7.45pt; margin:2pt 0 5pt 0;">
+  <thead>
+    <tr>
+      <th style="width:23%;">精確 3D 兩體檢驗（<i>R</i>=3,200）</th>
+      <th style="width:36%;">QST v11（<i>b</i>=0, <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>）</th>
+      <th style="width:27%;">牛頓對照 <code>Ref SE</code>（<i>b</i>=1, <i>s</i>=0.03）</th>
+      <th style="width:14%;">理論基準 / 判定</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="hi">
+      <td><strong>分離律（<i>D</i>=12→40, 3.33×）</strong></td>
+      <td><i>v</i><sub>orb</sub> = <strong>0.07389 → 0.07382（0.15% 平坦）</strong>；β<sub>bin</sub> = 0.997–1.005</td>
+      <td><i>v</i><sub>orb</sub> = 0.03656 → 0.02001（精確 <i>D</i><sup>−1/2</sup>）；β<sub>bin</sub> = 1.997–2.006</td>
+      <td><span class="badge b-pass">PASS</span><br>β=1 vs 2</td>
+    </tr>
+    <tr class="hi">
+      <td><strong>Milgrom 非線性屏蔽 <i>S</i><sub>screen</sub></strong></td>
+      <td>歸一化 0.512；精確 d<i>H</i><sub>int</sub>/d<i>D</i> 得 <strong><i>S</i> = 0.533</strong>（對照 Milgrom 1994 維里值 ⅔(2<sup>3/2</sup>−2)·<i>N</i> ≈ <strong>0.530</strong>，誤差 &lt;1%）</td>
+      <td><i>S</i> = 0.955（d<i>H</i><sub>int</sub>/d<i>D</i> 比 0.992，零屏蔽）</td>
+      <td><span class="badge b-pass">PASS</span><br>&lt;1% 吻合</td>
+    </tr>
+    <tr>
+      <td><strong>雙星 BTF（<i>Q</i>=150→300→600）</strong></td>
+      <td>d ln <i>v</i><sub>orb</sub>² / d ln <i>H</i><sub>tot</sub> = <strong>0.5053, 0.5046</strong></td>
+      <td>1.0213, 1.0188</td>
+      <td><span class="badge b-pass">PASS</span><br>0.50 vs 1.00</td>
+    </tr>
+    <tr>
+      <td><strong>不等質量與牛頓第三定律</strong></td>
+      <td><i>Q</i>=400+200（力差 1.42%, <i>S</i>=0.560）；300+100（2.37%, <i>S</i>=0.602）</td>
+      <td>—</td>
+      <td><span class="badge b-pass">PASS</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>直接雙星 EFE 開關（<i>D</i>=20→28）</strong></td>
+      <td><i>g</i><sub>ext</sub>=3×10<sup>−5</sup>→3×10<sup>−3</sup>：<strong>β<sub>bin</sub>=1.004→1.017→1.108→1.580→1.966</strong>；<i>S</i>: 0.49→0.90</td>
+      <td>恆為 β<sub>bin</sub> = 2.00</td>
+      <td><span class="badge b-pass">PASS</span><br>MOND→牛頓</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 style="margin:4pt 0 2pt 0;">10.2 全 3D 活體自由物質雙星公轉實時模擬總表（9 組對照，均無牆反彈）</h3>
+<table style="font-size:7.3pt; margin:2pt 0 5pt 0;">
+  <thead>
+    <tr>
+      <th style="width:27%;">3D 活體雙星模擬組別</th>
+      <th class="num" style="width:7%;">圈數</th>
+      <th class="num" style="width:14%;"><i>D</i>(<i>t</i>) 範圍</th>
+      <th class="num" style="width:7%;">偏心率</th>
+      <th class="num" style="width:9%;"><i>v</i><sub>eff</sub></th>
+      <th class="num" style="width:13%;">max <i>dH</i> / <i>dQ</i></th>
+      <th style="width:23%;">關鍵實測結論</th>
+    </tr>
+  </thead>
+  <tbody>
+    {bin_rows_html}
+  </tbody>
+</table>
+
+<h3 style="margin:4pt 0 1.5pt 0;">10.3 誠實物理發現（<code>v11 → v12</code>）：裸 SE 動態時鐘的超音速標量切倫科夫阻力</h3>
+<div class="callout-warn" style="padding:4.5pt 8pt; margin:2.5pt 0 4pt 0; font-size:8.05pt; line-height:1.38;">
+  <strong>表 10.2 最後兩列揭示純物理機制（非數值誤差，兩組總能量守恆均達 0.026%–0.029%）：</strong>
+  當保留原版 SE 時鐘動能項 ½ <i>p<sub>z</sub></i>²/<i>m</i> 並與活體物質同步 RK4 演化時，時鐘波速由剛度 μ(<i>g</i>) 決定為 <i>c<sub>z</sub></i> = √(2μ)。在 <code>Ref SE (b=1)</code> 中 μ=1 故 <i>c<sub>z</sub></i>=√2 ≫ <i>v</i><sub>orb</sub>=0.035（馬赫數 0.025），雙星與橢圓準靜態軌道重合（ecc=0.024）。但在 <code>v11 (b=0)</code> 深 MOND 區，μ ≈ <i>C̄ g/g</i><sub>*</sub> 使 <strong>(<i>v</i><sub>orb</sub>/<i>c<sub>z</sub></i>)² ≈ (<i>g</i><sub>*</sub>/<i>C̄</i>) <i>R</i><sub>orb</sub> ≈ 0.745 <i>R</i><sub>orb</sub> &gt; 1</strong>（對任意 <i>Q, s</i> 皆然！），因此 <i>R</i><sub>orb</sub>=6 之雙星以<strong>超音速</strong>穿越自身時鐘場，持續輻射標量切倫科夫尾浪並於 <i>t</i>&lt;200 螺旋墜合。真實星系處於 <i>R a</i><sub>0</sub>/<i>c</i>² ~ 10<sup>−6</sup> ≪ 1 之極深度亞音速（橢圓 AQUAL 極限）；故 <code>v11</code> 在準靜態極限下全項過關，而 <code>v12</code> 若要實現全動態時鐘場雙星，必須將時鐘動能波速與 MOND 軟化剛度解耦（令 <i>c<sub>z</sub></i> ≈ <i>c</i> ≫ <i>v</i><sub>orb</sub>）。
+</div>
+
+<div class="page-break"></div>
+<div class="fig-box" style="margin:2pt 0 6pt 0;">
+  <img src="data:image/png;base64,{fig7_b64}" alt="QST v11 Two-Planet Live 3D Binary Orbit Audit 6-Panel Summary">
+  <div class="fig-cap">
+    <strong>圖 7｜QST v11 平坦 ℝ³ 兩顆活體自由物質星球雙星公轉審計 6 聯圖（<code>test_binary_static_forces.py</code> + <code>run_binary_orbits_3d.py</code>）：</strong>
+    （A）實時 3D 活體雙星軌道平面投影（<code>v11 D=12</code> 繞足 1.02 圈、<code>v11 D=18</code> 0.68 圈、2:1 不等質量 <code>Q=600+300</code> 同心互繞，以及未屏蔽對照組大幅甩出）；
+    （B）軌道間距 <i>D</i>(<i>t</i>) 與守恆精度：屏蔽組穩固（<i>dH</i>=0.070%, 電荷留存 99.92%），未屏蔽對照飛甩 2.4× 至 <i>D</i>=28.4，直證 Milgrom 0.55× 非線性屏蔽；
+    （C）歸一化雙星公轉速：<code>v11</code> 實時 3D 測得 <i>v</i>(18)/<i>v</i>(12)=0.991（貼合平坦線 1.00），對照牛頓 <code>Ref b=1</code> 呈克卜勒下降（0.874）；
+    （D）雙星重子 Tully–Fisher（BTF）：靜態精確斜率 0.505、實時 3D 活體斜率 0.481（對照 <code>Ref</code> 1.019）；
+    （E）直接雙星 EFE 開關：調升外場 <i>g</i><sub>ext</sub> 使 β<sub>bin</sub> 由 1.004 平滑轉至 1.966、屏蔽比由 0.49 轉至 0.90；
+    （F）誠實動態診斷：橢圓準靜態 <code>v11</code> 穩定公轉、<code>Ref b=1</code> 裸動態時鐘穩轉（<i>c<sub>z</sub></i>=√2），而 <code>v11</code> 裸動態時鐘因 <i>c<sub>z</sub></i>&lt;<i>v</i><sub>orb</sub> 超音速切倫科夫阻力墜合。
+  </div>
+</div>
+
+<!-- ==================== SECTION 11: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
+<h2 style="margin-top:6pt;"><span class="sec-num">11 /</span> 誠實總結、QST v12 待解清單與一鍵重現程式碼</h2>
+
+<div class="two-col" style="font-size:8.0pt; line-height:1.36;">
   <div>
-    <h4>實測站得住的五項進展</h4>
+    <h4>實測站得住的六項進展</h4>
     <p>1. 原版 SE（<i>b</i>=1）連續極限嚴格為 1/<i>r</i> 牛頓引力，120 / 1,440 / 17,280 三層基準 6–10 位吻合，3D Kuhn 四面體與 1D 徑向解亦一致。<br>
-    2. <code>v11</code>（<i>N</i>=48, <i>b</i>=0）放開自由物質確有短時間 <i>t</i>=30 穩定局域解；四面體各向同性化壓低位壘 47–85× 並定位 Regge 曲率底線（2.16×10<sup>−4</sup>）。<br>
-    3. <strong>固定外場 <i>g</i><sub>ext</sub> 紅外截斷雙關通過（v5 核心突破）：</strong>零真空能變分 EFE 將 <i>R</i><sub>max</sub>→12,800 盒漂移壓低 63×（Δ<i>H</i>=0.055%, β<sub>out</sub>=1.999），且 3D 向量 EFE 與等向 EFE 吻合 0.18%–0.29%。<br>
-    4. <strong>收斂大域 MOND 平台與精確測地線 BTF 雙 PASS：</strong>弱紅移凍結組 <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> 跨 <strong>28.64×（<i>p</i><sub>prop</sub>）與 41.22×（<i>p</i><sub>BTF</sub>, 11/11 步階全中）</strong>穩停 [0.45, 0.55] 且內區 β<sub>in</sub>≈0.99。<br>
-    5. <code>v11</code> 在 <i>s</i>=0.03 下提供 51× 無質量波偏折放大。</p>
+    2. <code>v11</code>（<i>N</i>=48, <i>b</i>=0）放開自由物質有短時間穩定局域解；四面體各向同性化壓低位壘 47–85× 並定位 Regge 曲率底線（2.16×10<sup>−4</sup>）。<br>
+    3. <strong>固定外場 <i>g</i><sub>ext</sub> 紅外截斷雙關 PASS（v5）：</strong>零真空能變分 EFE 將盒漂移壓低 63×（Δ<i>H</i>=0.055%, β<sub>out</sub>=1.999），3D 向量 EFE 吻合 0.18%–0.29%。<br>
+    4. <strong>收斂大域 MOND 平台與精確測地線 BTF 雙 PASS：</strong>弱紅移凍結組（<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>）跨 <strong>28.64×（<i>p</i><sub>prop</sub>）與 41.22×（<i>p</i><sub>BTF</sub>, 11/11 步階全中）</strong>。<br>
+    5. <strong>實時 3D 活體雙星公轉全項 PASS（v6 橢圓準靜態）：</strong>完整繞行 &gt;1 圈（<i>dH</i>=0.07%, 留存 99.92%），實證 Milgrom 0.533 屏蔽、平坦速比 0.991、實時雙星 BTF 0.481、2:1 不等質量互繞與雙星 EFE 開關（β<sub>bin</sub>: 1.004→1.966）。<br>
+    6. <code>v11</code> 在 <i>s</i>=0.03 下提供 51× 無質量波偏折放大。</p>
   </div>
   <div>
-    <h4>必須老實標記的五項失敗與未解（OPEN / FAIL）</h4>
+    <h4>必須老實標記的六項失敗與未解（OPEN / FAIL）</h4>
     <p>1. <strong>緊緻 <i>S</i>³ 平台 <code>FAIL</code>：</strong>600-cell 體積僅 120，無法容納持續 MOND 平台。<br>
-    2. <strong>第 08→09 節誠實修正（<i>s</i>=0.03 大盒 <code>FAIL</code>）：</strong>引入 <i>g</i><sub>ext</sub> 解除 <i>R</i><sub>max</sub>=80 小盒截斷後，<i>s</i>=0.03 因深紅移（<i>N</i><sub>0</sub>→0.07）於 Gate 2 失守；唯有星系弱紅移區（<i>s</i>≤0.003）雙關全過。<br>
-    3. <strong>透鏡導出 <code>FAIL</code>：</strong>σ = −γ <i>s z</i> 為唯象擬設，~53:47 比例 <code>Ref SE</code> 亦有。<br>
-    4. <strong>定量 Self-EFE <code>OPEN</code>：</strong>撤回原四位勘誤；精確時間戳比值漂移且 <code>Ref SE</code> 亦差 16.5%。<br>
-    5. <strong>第一原理微觀導出 <code>OPEN</code>：</strong>尚待自微觀 SE 導出 <i>b</i>→0、γ≈1、<i>a</i><sub>0</sub> 與宇宙環境 <i>g</i><sub>ext</sub> 的物理起源。</p>
+    2. <strong>第 08→09 節誠實修正（<i>s</i>=0.03 大盒 <code>FAIL</code>）：</strong>解除小盒遮蔽後 <i>s</i>=0.03 深紅移（<i>N</i><sub>0</sub>→0.07）於 Gate 2 失守；須弱紅移（<i>s</i>≤0.003）方雙關全過。<br>
+    3. <strong>裸 SE 動態時鐘雙星 <code>FAIL</code>（v6 新發現）：</strong>原版 ½<i>p<sub>z</sub></i>²/<i>m</i> 使 <code>v11</code> 在 <i>g</i><sub>*</sub>=1 下出現超音速 <i>c<sub>z</sub></i>&lt;<i>v</i><sub>orb</sub> 切倫科夫阻力墜合；須於 <code>v12</code> 解耦波速與軟化。<br>
+    4. <strong>透鏡導出 <code>FAIL</code>：</strong>σ = −γ <i>s z</i> 為唯象擬設，~53:47 比例 <code>Ref SE</code> 亦有。<br>
+    5. <strong>定量 Self-EFE <code>OPEN</code>：</strong>精確時間戳比值漂移且 <code>Ref SE</code> 亦差 16.5%。<br>
+    6. <strong>第一原理微觀導出 <code>OPEN</code>：</strong>尚待自微觀 SE 導出 <i>b</i>→0、γ≈1、<i>a</i><sub>0</sub> 與宇宙環境 <i>g</i><sub>ext</sub> 起源。</p>
   </div>
 </div>
 
 <div class="page-break"></div>
-<h3>10.1 邁向 <code>QST v12</code> 的四項關鍵突破方向</h3>
+<h3>11.1 邁向 <code>QST v12</code> 的四項關鍵突破方向</h3>
 <ol>
-  <li><strong>平坦大域雙星實時軌道與兩體 EFE（已具備無盒子偽影條件）：</strong>以已通過 Gate 1＋Gate 2 的收斂參數組（<i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup>）於平坦 ℝ³ 大域運行長時間（<i>t</i> ≥ 200）雙星公轉與碰撞，直接測量兩體 MOND 軌道速度（BTF）、相互外場效應（EFE）與自由落體等效原理（WEP）。</li>
-  <li><strong>微觀第一原理導出（最大 <code>OPEN</code>）：</strong>依 <code>v11</code> 第 30 節 Hessian 粗粒化檢驗，確認微觀 Spinor Ether 能否不人為刪 <i>b</i>、不硬寫 σ = −γ <i>s z</i> 而自然湧現 <i>b</i>→0 分枝樹與共形單度規頂點。</li>
+  <li><strong>時鐘波速與 MOND 軟化解耦（v6 雙星測試鎖定之首要動力學課題）：</strong>改寫時鐘場動能項（例如依 μ(<i>g</i>) 縮放慣性質量 <i>m<sub>z</sub></i> ∝ μ(<i>g</i>) 或引入相對論雙度規光速尺度 <i>c<sub>z</sub></i> = <i>c</i>），使全動態 (<i>z</i>, <i>p<sub>z</sub></i>) 演化的深 MOND 雙星亦處於亞音速區（<i>v</i><sub>orb</sub>/<i>c<sub>z</sub></i> ≪ 1），徹底消除標量切倫科夫阻力並檢驗引力波輻射。</li>
+  <li><strong>微觀第一原理導出（最大理論 <code>OPEN</code>）：</strong>依 <code>v11</code> 第 30 節 Hessian 粗粒化檢驗，確認微觀 Spinor Ether 能否不人為刪 <i>b</i>、不硬寫 σ = −γ <i>s z</i> 而自然湧現 <i>b</i>→0 分枝樹與共形單度規頂點。</li>
   <li><strong>外場 <i>g</i><sub>ext</sub> 之宇宙學自洽來源：</strong>將人工給定的固定外場 <i>g</i><sub>ext</sub> 連結至鄰近星系團引力場或宇宙膨脹哈伯尺度 <i>cH</i><sub>0</sub>，檢驗大尺度邊界條件之物理唯一性。</li>
   <li><strong>物理單位與 <i>a</i><sub>0</sub> 獨立標定：</strong>建立無量綱參數 (<i>s</i>, <i>g</i><sub>*</sub>, η, ℓ<sub>0</sub>) 與 (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>) 之不依賴星系擬合的獨立關係。</li>
 </ol>
 
-<h3>10.2 完整程式碼與一鍵重現清單</h3>
-<p>所有腳本、JSON 原始結果與高解析度圖表均保存在工作目錄 <code>/home/antigravity/qst_v11_planet_test/</code>：</p>
-<div class="cmd-block" style="font-size:6.8pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>11.2 完整程式碼與一鍵重現清單</h3>
+<p>所有腳本、C 語言 3D 雙星引擎、JSON 原始結果與高解析度圖表均保存在工作目錄 <code>/home/antigravity/qst_v11_planet_test/</code> 與公開 GitHub 倉庫 <code>eddyMayaC/qst-v11-planet-audit</code>：</p>
+<div class="cmd-block" style="font-size:6.55pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py               # 基準驗證 (6-10位吻合) + 120點 v11 自由物質星球求解
 /usr/bin/python3 find_true_minimum.py              # 離頂點真極小值 (n_neg=0)、臨界 b_c ≈ 0.062 與低 Q 掃描
 /usr/bin/python3 offvertex_and_freeQ_scaling.py    # 120點真極小值 3D RK4 存活 + 自由物質 MOND 斜率縮放
@@ -1221,7 +1347,10 @@ def main():
 /usr/bin/python3 finish_split2_lensing_and_save.py # 【第 07 節】Split-2 原生透鏡 (Lanczos 200) 與 JSON 彙整
 /usr/bin/python3 test_flat_space_plateau.py        # 【第 08 節】平坦 R^3 大域(30,330x)稀疏牛頓掃描 + 3D Kuhn 交叉驗證
 /usr/bin/python3 test_efe_ir_cutoff.py             # 【第 09 節】固定外場 g_ext 紅外截斷 (Gate 1 + Gate 2 + 3D 向量 EFE)
-/usr/bin/python3 plot_results.py && /usr/bin/python3 plot_hurdles.py && /usr/bin/python3 plot_frozen_audit.py && /usr/bin/python3 plot_split2_plateau.py && /usr/bin/python3 plot_flat_space_plateau.py && /usr/bin/python3 plot_efe_ir_cutoff.py</div>
+/usr/bin/python3 test_binary_static_forces.py      # 【第 10 節】R_max=3,200 精確 3D 兩體力場、Milgrom 屏蔽與 EFE 開關
+gcc -O3 -fopenmp -march=native -shared -fPIC binary_orbit_3d.c -o libbinary3d.so -lm
+OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 2
+/usr/bin/python3 plot_results.py &amp;&amp; /usr/bin/python3 plot_hurdles.py &amp;&amp; /usr/bin/python3 plot_frozen_audit.py &amp;&amp; /usr/bin/python3 plot_split2_plateau.py &amp;&amp; /usr/bin/python3 plot_flat_space_plateau.py &amp;&amp; /usr/bin/python3 plot_efe_ir_cutoff.py &amp;&amp; /usr/bin/python3 plot_binary_orbits.py</div>
 
 </body>
 </html>
