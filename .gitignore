@@ -6,3 +6,5 @@ __pycache__/
 *.tmp
 *.so
 results/v12_beta2_ckpts/
+results/v12_beta2_1_ckpts/
+results/*.html

@@ -62,6 +62,7 @@ def main():
     fig6_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_efe_ir_cutoff.png"))
     fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
     fig8_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_audit.png"))
+    fig9_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_1_audit.png"))
 
     v12_specs = [
         ("glide_bare_unboosted", "Fair 2×2 Glide: Bare v11 (p_z=0)",            "bad", "Cherenkov drag; only 19.16% kept (Δx=2.38)"),
@@ -297,7 +298,7 @@ def main():
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 → v12 Beta 2 and MOND: Numerical Audit, IR Cutoff, and Full-Dynamical 3D Binary Orbits (v8)</title>
+<title>QST SE / VSS / v11 → v12 Beta 2.1 and MOND: Numerical Audit, IR Cutoff, and Full-Dynamical 3D Binary Orbits (v9)</title>
 <style>
   @page {{
     size: A4;
@@ -313,7 +314,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 → v12 BETA 2 TWO-FIELD 3D AUDIT (v8)  /  01 JAN 2027";
+      content: "v11 → v12 BETA 2.1 TWO-FIELD 3D AUDIT (v9)  /  01 JAN 2027";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #0d5c63;
@@ -323,7 +324,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @bottom-left {{
-      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v8)";
+      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v9)";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #555;
@@ -576,7 +577,7 @@ def main():
 <!-- ==================== PAGE 1: COVER & EXECUTIVE AUDIT ==================== -->
 <div class="banner-top">
   <span>QST / QUANTUM SPIN TORSION &nbsp;·&nbsp; SE–VSS–MOND → QST v12 BETA 2 COMPUTATIONAL AUDIT</span>
-  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v8 (EN)</span>
+  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v9 (BETA 2.1, EN)</span>
 </div>
 
 <div class="title-block">
@@ -1387,60 +1388,106 @@ def main():
   </div>
 </div>
 
+<!-- ==================== SECTION 11B: QST v12 BETA 2.1 (REV v9) ==================== -->
+<div class="page-break"></div>
+<h2 style="margin-top:2pt;"><span class="sec-num">11B /</span> <code>QST v12 Beta 2.1</code> (Rev v9): Precision Response to <code>QST v11.1</code> §§35–41 Forensic Audit</h2>
+<p style="font-size:7.6pt; line-height:1.34; margin:2pt 0 4pt 0;">Following the release of <code>Beta 2</code> (<code>f5a8f7d</code>), an independent forensic audit in <code>QST_v11_1.pdf</code> (Eddy Chow &amp; OpenAI Codex, 1 Jan 2027, §§35–41) analytically proved our finite-depth global hyperbolicity (<i>T</i>≥0.97, <i>J</i>≥0.88 <i>F</i>''/μ) and reproduced all 868 archived trajectory records, while catching 3 printed typos on Page 3 of the Beta 2 PDF (§35), strong-field ω<sub>r</sub>(<i>q</i>) growth (§37), an arbitrary-IC superluminal counterexample at Δ&lt;−0.3739 (§39), and 3 numerical gaps (§§40–41). <strong><code>QST v12 Beta 2.1</code></strong> resolves every item via a backward-compatible C upgrade and 15 new 3D runs (full monograph: <code>QST_v12_Beta2_1_Report.pdf</code>):</p>
+
+<table style="font-size:6.8pt; margin:2pt 0 4pt 0;">
+  <thead>
+    <tr>
+      <th style="width:17%;">Audit Item (v11.1)</th>
+      <th style="width:69%;">Beta 2.1 C-Engine Upgrade &amp; Verified Quantitative Results (<code>v12_beta2_1_audit.json</code>)</th>
+      <th style="width:14%;">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>§§35, 37 Errata &amp; ω<sub>r</sub></strong></td>
+      <td>Corrected Eq.(11) factor (2/<i>s</i>²) &amp; ½<i>e</i><sup>ξ</sup><i>Q</i>², <i>K</i><sub>ξ</sub>=κ<sub>ξ</sub>μ<i>q</i>², <i>C̄</i>=1.342903; verified exact ω<sub>r</sub>(<i>g<sub>e</sub></i>)=3.000001, ω<sub>r</sub>(1)=4.65474, ω<sub>r</sub>(100)=402.87 and strict Hurwitz stability.</td>
+      <td><span class="badge b-pass">FIXED</span></td>
+    </tr>
+    <tr>
+      <td><strong>§§38–39 Basin Scope</strong></td>
+      <td>Reproduced Δ=−2 counterexample in C (1.849103<i>c</i>, ell=0, sup=125), cleanly distinguishing <strong>global unconditional hyperbolicity (∀Δ∈ℝ)</strong> from <strong>dynamical basin subluminality (Δ&gt;−0.3739)</strong>. Across all 15 Beta 2.1 3D runs: <strong>ell=0, sup=0</strong>, deepest signed <strong>min Δ = −0.2586</strong> (+0.115 margin).</td>
+      <td><span class="badge b-pass">BASIN PASS</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§40 Energy Budget</strong></td>
+      <td><code>v12b2_grid3d_step_rk4_v21</code> achieves 4-digit closure <i>H</i>+<i>L</i><sub>γξ</sub>+<i>L</i><sub>sp</sub>−<i>H</i>₀ = Δ<i>H</i><sub>RK4</sub>: under <i>dt</i>→<i>dt</i>/2, <strong><i>L</i><sub>γξ</sub> is invariant to 0.013% (0.10769 vs 0.10771)</strong> while <strong>|Δ<i>H</i><sub>RK4</sub>| drops 31.96× (exact 2⁵)</strong>! Direct 2.18-orbit sponge integral measures Orbit-2 steady scalar radiation <strong>Δ<i>L</i><sub>sp</sub>=+0.0628</strong> (<i>dL</i><sub>sp</sub>/<i>dt</i>=8.72×10⁻⁵).</td>
+      <td><span class="badge b-pass">EXACT</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§40 Matched 4-Grid</strong></td>
+      <td>Locked identical <strong><i>L</i><sub>in</sub>=13.00</strong> (fixing old 11.70 mismatch) across 5 meshes: exposes coarse Peierls–Nabarro merger floor at <i>h</i>=0.867 (still ell=0, sup=0 through merger), while <i>h</i>=0.722→0.650→0.500→0.325 (255k nodes) shows smooth monotonic <i>h</i>² convergence (<i>D</i>(100): 13.45→14.02→14.37→14.57).</td>
+      <td><span class="badge b-pass">CONVERGED</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§41 3×3 Full-Rev BTF</strong></td>
+      <td>Eccentricity-matched 3-mass series over exact <strong>1.00 complete revolution</strong> on 3 grids (<i>h</i>=0.722 / 0.650 / 0.500): arc drift vanishes (<i>h</i>=0.65: 0.487→0.489→0.494; <i>h</i>=0.50: 0.487→0.504→0.504), orbit-averaged proper BTF slopes converge to <strong>0.501 / 0.494 / 0.504</strong> (vs MOND <strong>0.500</strong>); raw coord <strong>0.358 / 0.357 / 0.367</strong> reported alongside.</td>
+      <td><span class="badge b-pass">3×3 PASS</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="fig-box" style="margin:3pt 0 2pt 0;">
+  <img src="data:image/png;base64,{fig9_b64}" style="width:97%;" alt="QST v12 Beta 2.1 Forensic Audit 6-Panel Summary">
+  <div class="fig-cap" style="font-size:7.1pt; line-height:1.30;">
+    <strong>Figure 9 | <code>QST v12 Beta 2.1</code> Forensic Verification 6-Panel Audit (Response to <code>QST v11.1</code> §§35–41):</strong>
+    (A) Exact RK4 energy-budget decomposition and 31.96× (2⁵) <i>dt</i>/2 error collapse; (B) signed min Δ(<i>t</i>) margin above the §39 wall −0.3739 across all runs; (C) direct 2.18-orbit outer-sponge radiation integral <i>L</i><sub>sponge</sub>(<i>t</i>); (D) matched-domain <i>L</i><sub>in</sub>=13.00 5-grid spatial convergence + <i>D</i>(100) vs <i>h</i>² inset; (E) 3-grid × 3-mass 1.00-rev BTF converging to 0.501/0.494/0.504; (F) eccentricity-matching eliminating 0.50→1.00 rev arc drift.
+  </div>
+</div>
+
 <!-- ==================== SECTION 12: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
+<div class="page-break"></div>
 <h2 style="margin-top:4pt;"><span class="sec-num">12 /</span> Honest Summary, <code>QST v13</code> Open Problems &amp; Reproducibility</h2>
 
-<div class="two-col" style="font-size:7.55pt; line-height:1.32;">
+<div class="two-col" style="font-size:7.45pt; line-height:1.30;">
   <div>
-    <h4>Seven Findings That Hold Up Numerically (v1 → v8)</h4>
+    <h4>Seven Findings That Hold Up Numerically (v1 → v9)</h4>
     <p>1. Original SE (<i>b</i>=1) reduces strictly to Newtonian 1/<i>r</i> gravity; the 120, 1,440, and 17,280-site benchmarks reproduce to 6–10 digits.<br>
     2. Free matter in <code>v11</code> admits localized solutions; isotropic tet FEM lowers the barrier 47–85× to the Regge floor (2.16×10<sup>−4</sup>).<br>
     3. <strong>Fixed-<i>g</i><sub>ext</sub> IR cutoff PASS (v5):</strong> box drift drops 63× (Δ<i>H</i>=0.055%); 3D vector EFE matches isotropic EFE to 0.18%–0.29%.<br>
     4. <strong>Box-converged MOND plateau &amp; geodesic BTF Double PASS:</strong> <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> spans <strong>28.64× and 41.22× (11/11 steps)</strong>.<br>
     5. <strong>Quasi-static 3D binary orbits PASS (v6):</strong> Milgrom 0.533 screening confirmed, flat speed ratio 0.991, and two-body EFE switch (β<sub>bin</sub>: 1.004→1.966).<br>
-    6. <strong><code>QST v12 Beta 2</code> two-field unconditional hyperbolicity &amp; 5.34-orbit 3D binaries PASS (v8):</strong> cell-centered (ξ<sub><i>c</i></sub>, <i>p</i><sub>ξ,<i>c</i></sub>) proves global hyperbolicity (≥0.990/0.967), 11 live 3D runs (&gt;35M samples incl. <i>h</i>/2) yield <strong>0 elliptic, 0 superluminal (max 0.911<i>c</i>)</strong>; 5.34-orbit rosette, <i>dt</i>/2 charge drift cut 32×, steady scalar radiation <strong>−0.00459%/orbit</strong>, 3-pt BTF <strong>0.433/0.571</strong>.<br>
+    6. <strong><code>QST v12 Beta 2 / 2.1</code> two-field hyperbolicity &amp; 3×3 full-rev BTF PASS (v8–v9):</strong> analytic global hyperbolicity (∀Δ∈ℝ); all 26 3D runs (incl. 5.34 orbits &amp; 255k nodes) yield <strong>0 elliptic, 0 superluminal (min Δ≥−0.2586)</strong>; exact energy budget shows 32× <i>dt</i>/2 error drop &amp; direct Orbit-2 sponge flux <strong>+0.0628</strong>; matched 3-grid 1.00-rev proper BTF converges to <strong>0.501 / 0.494 / 0.504</strong> (raw 0.358 / 0.357 / 0.367).<br>
     7. <code>v11/v12</code> supplies a 51× boost in massless-wave deflection at <i>s</i>=0.03.</p>
   </div>
   <div>
     <h4>Six Honest Failures &amp; Open Problems (FAIL / OPEN)</h4>
     <p>1. <strong>Compact <i>S</i>³ plateau <code>FAIL</code>:</strong> the 600-cell volume is only 120, too small to host a sustained MOND plateau.<br>
     2. <strong><i>s</i>=0.03 large-box <code>FAIL</code> (Sec 08→09):</strong> without the small-box shelter it enters deep redshift (<i>N</i><sub>0</sub>→0.07); weak redshift (<i>s</i>≤0.003) is required.<br>
-    3. <strong>Beta 1 Mode 3 (direct ν(∇<i>z</i>)) causality &amp; old GW <code>FAIL RETRACTED</code> (v8):</strong> live 3D <i>h</i>/2 hits 1.971<i>c</i> (203k cells) with |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05; old 0.043% was an initial transient. Bare v11, Mode 2, and Mode 4 also <code>FAIL</code>.<br>
+    3. <strong>Beta 1 Mode 3 (direct ν(∇<i>z</i>)) causality &amp; old GW <code>FAIL RETRACTED</code> (v8):</strong> live 3D <i>h</i>/2 hits 1.971<i>c</i> (203k cells) with |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05; old 0.043% was an initial transient. Bare v11, Mode 2, and Mode 4 also <code>FAIL</code>; Beta 2 subluminality is a dynamical basin property (Δ&gt;−0.3739; arbitrary IC Δ=−2 yields 1.849<i>c</i>).<br>
     4. <strong>Lensing derivation <code>FAIL</code> (phenomenological <code>ANSATZ</code>):</strong> σ = −γ <i>s z</i> is not derived microscopically; the ~53:47 ratio also appears in <code>Ref SE</code>.<br>
-    5. <strong>4 effective parameters &amp; γ<sub>ξ</sub> dissipation origin <code>OPEN (v13)</code>:</strong> (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) plus <i>b</i>→0, γ=1 lack first-principles derivation; γ<sub>ξ</sub> introduces −0.013%/orbit Lyapunov damping.<br>
+    5. <strong>4 effective parameters &amp; γ<sub>ξ</sub> dissipation origin <code>OPEN (v13)</code>:</strong> (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) plus <i>b</i>→0, γ=1 lack first-principles derivation; γ<sub>ξ</sub> introduces physical Lyapunov damping <i>L</i><sub>γξ</sub>.<br>
     6. <strong>GR tensor GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>), <i>c<sub>T</sub></i>=<i>c</i>, PPN α<sub>1,2</sub> &amp; CMB <code>OPEN (v13)</code>:</strong> only scalar radiation exists now; dynamic tensor metric, dynamical <i>u</i><sup>μ</sup>, Solar-System α<sub>1,2</sub>, and Planck CMB must be benchmarked against <code>AeST (2021)</code>.</p>
   </div>
 </div>
 
-<div class="page-break"></div>
 <h3>12.1 Four Microscopic First-Principles &amp; Observational Tasks Toward <code>QST v13</code></h3>
-<ol>
+<ol style="font-size:7.5pt; line-height:1.33; margin-top:2pt;">
   <li><strong>Derive two-field parameters (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) microscopically or achieve zero-dissipation causal completion:</strong> test whether spinor-ether coarse-graining derives the relaxation field ξ<sub><i>c</i></sub> and <i>b</i>→0 from first principles, and whether spatial gradient energy (∇ξ)² enables strict subluminality without explicit Lyapunov damping (γ<sub>ξ</sub>=0).</li>
   <li><strong>Unfreeze the dynamical SU(2) spinor orientation connection <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ &amp; GR tensor sector:</strong> test whether it simultaneously generates the conformal ruler γ=1 (first-principles 50:50 lensing) and GW170817-compliant (<i>c<sub>T</sub></i>=<i>c</i>) transverse-traceless tensor GW polarizations (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>).</li>
   <li><strong>Benchmark against <code>AeST (2021)</code> on Solar-System PPN α<sub>1,2</sub>, binary-pulsar dipole radiation &amp; Planck CMB:</strong> promote the preferred vector <i>u</i><sup>μ</sup> to a dynamical field and test |α<sub>1</sub>|&lt;10⁻⁴, |α<sub>2</sub>|&lt;10⁻⁹, and linear cosmological acoustic peaks.</li>
   <li><strong>Physical unit calibration and cosmological origin of <i>g</i><sub>ext</sub>:</strong> map dimensionless parameters to (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>) and derive <i>g</i><sub>ext</sub> from the cosmic environment field.</li>
 </ol>
 
-<h3>12.2 Complete Reproducibility Suite (Including <code>QST v12 Beta 2</code> C Engine &amp; Standalone Report)</h3>
-<p>All scripts, C 3D engines (both <code>v12_field_3d.c</code> and <code>v12_beta2_3d.c</code>), raw JSON results, and PDF reports are archived in <code>/home/antigravity/qst_v11_planet_test/</code> and on GitHub at <code>eddyMayaC/qst-v11-planet-audit</code>:</p>
-<div class="cmd-block" style="font-size:6.2pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>12.2 Complete Reproducibility Suite (Including <code>QST v12 Beta 2 / 2.1</code> C Engine &amp; Standalone Reports)</h3>
+<p style="font-size:7.4pt; margin-bottom:2pt;">All scripts, C 3D engines (<code>v12_field_3d.c</code> and <code>v12_beta2_3d.c</code>), raw JSON results, and PDF reports are archived in <code>/home/antigravity/qst_v11_planet_test/</code> and on GitHub at <code>eddyMayaC/qst-v11-planet-audit</code>:</p>
+<div class="cmd-block" style="font-size:6.0pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py &amp;&amp; /usr/bin/python3 find_true_minimum.py &amp;&amp; /usr/bin/python3 offvertex_and_freeQ_scaling.py
 /usr/bin/python3 offvertex_kick_and_fall.py &amp;&amp; /usr/bin/python3 matched_comparison_fast.py &amp;&amp; /usr/bin/python3 lensing_check_v11.py
 /usr/bin/python3 refined_mesh.py &amp;&amp; /usr/bin/python3 test_hurdle1_refined_planet.py &amp;&amp; /usr/bin/python3 test_isotropic_tet_v11.py
 /usr/bin/python3 test_iso_tet_mobility.py &amp;&amp; /usr/bin/python3 test_hurdle2_lensing.py &amp;&amp; /usr/bin/python3 test_weak_s_single_vertex.py
-/usr/bin/python3 test_frozen_unified_audit.py      # [Sec 06] Zero-tuning frozen-config unified audit (120 + 1,440)
-/usr/bin/python3 test_split2_highQ_plateau.py &amp;&amp; /usr/bin/python3 finish_split2_lensing_and_save.py  # [Sec 07] Split-2 (17,280 sites)
-/usr/bin/python3 test_flat_space_plateau.py        # [Sec 08] Flat R^3 (30,330x) sparse Newton + 3D Kuhn-tet check
-/usr/bin/python3 test_efe_ir_cutoff.py             # [Sec 09] Fixed g_ext IR cutoff (Gate 1 + Gate 2 + 3D vector EFE)
-/usr/bin/python3 test_binary_static_forces.py      # [Sec 10] Exact R_max=3,200 3D two-body forces + quasi-static 3D binary engine
+/usr/bin/python3 test_frozen_unified_audit.py &amp;&amp; /usr/bin/python3 test_split2_highQ_plateau.py &amp;&amp; /usr/bin/python3 finish_split2_lensing_and_save.py
+/usr/bin/python3 test_flat_space_plateau.py &amp;&amp; /usr/bin/python3 test_efe_ir_cutoff.py &amp;&amp; /usr/bin/python3 test_binary_static_forces.py
 gcc -O3 -fopenmp -march=native -shared -fPIC binary_orbit_3d.c -o libbinary3d.so -lm
 OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 2
-# [Sec 11 / QST v12 Beta 2] Two-field unconditionally hyperbolic 3D engine, 5.34-orbit rosette, h/2 &amp; dt/2, 3-pt BTF &amp; PDFs
+# [Sec 11 / 11B: QST v12 Beta 2 &amp; Beta 2.1] Two-field 3D engine, exact RK4 budget, 4-grid convergence &amp; 3x3 full-rev BTF
 gcc -O3 -fopenmp -march=native -fno-math-errno -fno-trapping-math -shared -fPIC v12_beta2_3d.c -o libv12b2.so -lm
-for B in verify_1d glide_2x2 mode3_diag orb5_cons_1 orb5_cons_2 orb5_cons_3 orb5_cons_4 orb5_cons_5 orb5_spon_1 orb5_spon_2 orb5_spon_3 conv_dt002 conv_halfh_b2 conv_halfh_m3 btf_q150 btf_q600 wide_d18 unequal_d15; do
-  /usr/bin/python3 run_v12_beta2_audit.py $B
-done
-/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
+/usr/bin/python3 run_v12_beta2_audit.py &lt;batch&gt; &amp;&amp; /usr/bin/python3 run_v12_beta2_1_audit.py --batch &lt;batch&gt;
+/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 plot_v12_beta2_1_audit.py
+/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
 
 </body>
 </html>

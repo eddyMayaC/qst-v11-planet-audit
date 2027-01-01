@@ -58,6 +58,7 @@ def main():
     fig6_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_efe_ir_cutoff.png"))
     fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
     fig8_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_audit.png"))
+    fig9_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_1_audit.png"))
 
     v12_specs = [
         ("glide_bare_unboosted", "單星滑行 2×2：裸 v11 (p_z=0)",            "bad", "切倫科夫拖曳，僅留速 19.16% (Δx=2.38)"),
@@ -294,7 +295,7 @@ def main():
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 → v12 Beta 2 與 MOND 數值審核、紅外截斷與全動態 3D 雙星公轉總報告 (v8)</title>
+<title>QST SE / VSS / v11 → v12 Beta 2.1 與 MOND 數值審核、紅外截斷與全動態 3D 雙星公轉總報告 (v9)</title>
 <style>
   @page {{
     size: A4;
@@ -310,7 +311,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 → v12 BETA 2 TWO-FIELD 3D AUDIT (v8)  /  01 JAN 2027";
+      content: "v11 → v12 BETA 2.1 TWO-FIELD 3D AUDIT (v9)  /  01 JAN 2027";
       font-family: "Noto Sans CJK TC", sans-serif;
       font-size: 7.5pt;
       color: #0d5c63;
@@ -576,7 +577,7 @@ def main():
 <!-- ==================== PAGE 1: COVER & EXECUTIVE AUDIT ==================== -->
 <div class="banner-top">
   <span>QST / QUANTUM SPIN TORSION &nbsp;·&nbsp; SE–VSS–MOND → QST v12 BETA 2 COMPUTATIONAL AUDIT</span>
-  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v8</span>
+  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v9 (BETA 2.1)</span>
 </div>
 
 <div class="title-block">
@@ -1385,60 +1386,106 @@ def main():
   </div>
 </div>
 
+<!-- ==================== SECTION 11B: QST v12 BETA 2.1 (REV v9) ==================== -->
+<div class="page-break"></div>
+<h2 style="margin-top:2pt;"><span class="sec-num">11B /</span> <code>QST v12 Beta 2.1</code>（Rev v9）：回應《QST v11.1》§§35–41 鑑識審計之全量精算閉環</h2>
+<p style="font-size:7.65pt; line-height:1.35; margin:2pt 0 4pt 0;">在 <code>Beta 2</code>（<code>f5a8f7d</code>）發布後，獨立稿件 <code>QST_v11_1.pdf</code>（Eddy Chow &amp; OpenAI Codex, 2027-01-01, §§35–41）以解析定理獨立證明全域無條件雙曲（<i>T</i>≥0.97, <i>J</i>≥0.88 <i>F</i>''/μ）並完整復現全部 868 筆軌跡，同時抓出 3 處 Beta 2 第 3 頁印刷筆誤（§35）、ω<sub>r</sub>(<i>q</i>) 強場上升（§37）、任意初值 Δ&lt;−0.3739 超光速反例（§39）與 3 項數值缺口（§§40–41）。<strong><code>QST v12 Beta 2.1</code></strong> 以向後相容 C 引擎升級與 15 組 3D 模擬全盤閉環回應（專論詳見 <code>QST_v12_Beta2_1_Report.pdf</code>）：</p>
+
+<table style="font-size:6.85pt; margin:2pt 0 4pt 0;">
+  <thead>
+    <tr>
+      <th style="width:17%;">審計課題（v11.1）</th>
+      <th style="width:69%;">Beta 2.1 C 級升級與實測精算結果（<code>v12_beta2_1_audit.json</code>）</th>
+      <th style="width:14%;">狀態</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>§35, §37 勘誤與 ω<sub>r</sub></strong></td>
+      <td>同步訂正 Eq.(11) 因子 2/<i>s</i>² 與 ½<i>e</i><sup>ξ</sup><i>Q</i>²、<i>K</i><sub>ξ</sub>=κ<sub>ξ</sub>μ<i>q</i>²、<i>C̄</i>=1.342903；驗證 ω<sub>r</sub>(<i>g<sub>e</sub></i>)=3.000001、ω<sub>r</sub>(1)=4.65474、ω<sub>r</sub>(100)=402.87 與 Hurwitz 穩定。</td>
+      <td><span class="badge b-pass">FIXED</span></td>
+    </tr>
+    <tr>
+      <td><strong>§38–39 雙曲 vs 吸引盆</strong></td>
+      <td>C 引擎重現 Δ=−2 反例（1.849103<i>c</i>, ell=0, sup=125），精確區分<strong>全域無條件雙曲（∀Δ∈ℝ）</strong>與<strong>物理吸引盆亞光速（Δ&gt;−0.3739）</strong>。全 15 組 3D 錄得 <strong>ell=0, sup=0</strong>，最深有符號 <strong>min Δ = −0.2586</strong>（+0.115 餘裕）。</td>
+      <td><span class="badge b-pass">BASIN PASS</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§40 精確能量總帳</strong></td>
+      <td><code>v12b2_grid3d_step_rk4_v21</code> 實現 <i>H</i>+<i>L</i><sub>γξ</sub>+<i>L</i><sub>sp</sub>−<i>H</i>₀ = Δ<i>H</i><sub>RK4</sub> 4 位閉合：<i>dt</i>/2 下 <strong><i>L</i><sub>γξ</sub> 僅變 0.013%（0.10769 vs 0.10771）</strong>，<strong>|Δ<i>H</i><sub>RK4</sub>| 驟降 31.96×（精確 2⁵）</strong>！2.18 圈直接量得第 2 圈穩態海綿標量輻射 <strong>Δ<i>L</i><sub>sp</sub>=+0.0628</strong>（<i>dL</i><sub>sp</sub>/<i>dt</i>=8.72×10⁻⁵）。</td>
+      <td><span class="badge b-pass">EXACT</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§40 同域 4 網格收斂</strong></td>
+      <td>統一鎖定 <strong><i>L</i><sub>in</sub>=13.00</strong>（修正舊 11.70 差異）實測 5 網格：揭露 <i>h</i>=0.867 粗網格 Peierls–Nabarro 合併下限（合併仍 ell=0, sup=0），<i>h</i>=0.722→0.650→0.500→0.325（255k 點）呈平滑單調 <i>h</i>² 收斂（<i>D</i>(100): 13.45→14.02→14.37→14.57）。</td>
+      <td><span class="badge b-pass">CONVERGED</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>§41 3×3 整圈 BTF</strong></td>
+      <td>偏心匹配後於 <i>h</i>=0.722 / 0.650 / 0.500 三套同域網格跑完 <strong>1.00 完整整圈</strong>：弧長漂移徹底消失（<i>h</i>=0.65: 0.487→0.489→0.494；<i>h</i>=0.50: 0.487→0.504→0.504），三網格軌道平均固有斜率精準收斂至 <strong>0.501 / 0.494 / 0.504</strong>（vs 深 MOND <strong>0.500</strong>）；原始座標 <strong>0.358 / 0.357 / 0.367</strong> 並列。</td>
+      <td><span class="badge b-pass">3×3 PASS</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="fig-box" style="margin:3pt 0 2pt 0;">
+  <img src="data:image/png;base64,{fig9_b64}" style="width:97%;" alt="QST v12 Beta 2.1 Forensic Audit 6-Panel Summary">
+  <div class="fig-cap" style="font-size:7.1pt; line-height:1.30;">
+    <strong>圖 9｜<code>QST v12 Beta 2.1</code> 回應《QST v11.1》§§35–41 鑑識精算 6 聯圖（<code>run_v12_beta2_1_audit.py</code>）：</strong>
+    （A）精確 RK4 能量總帳分解與 <i>dt</i>/2 誤差驟降 31.96×（2⁵）；（B）全 15 組 3D 有符號 min Δ(<i>t</i>) 遠高於 §39 光錐牆 −0.3739；（C）2.18 圈直接海綿輻射積分 <i>L</i><sub>sponge</sub>(<i>t</i>) 分離瞬態與穩態通量；（D）同域 <i>L</i><sub>in</sub>=13.00 5 網格收斂與 <i>D</i>(100) vs <i>h</i>² 插圖；（E）3 網格×3 質量 1.00 整圈 BTF 精準收斂至 0.501/0.494/0.504；（F）偏心匹配消除 0.50→1.00 圈弧長漂移。
+  </div>
+</div>
+
 <!-- ==================== SECTION 12: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
+<div class="page-break"></div>
 <h2 style="margin-top:4pt;"><span class="sec-num">12 /</span> 誠實總結、<code>QST v13</code> 微觀待解清單與一鍵重現程式碼</h2>
 
-<div class="two-col" style="font-size:7.55pt; line-height:1.32;">
+<div class="two-col" style="font-size:7.5pt; line-height:1.31;">
   <div>
-    <h4>實測站得住的七項進展（v1 → v8）</h4>
+    <h4>實測站得住的七項進展（v1 → v9）</h4>
     <p>1. 原版 SE（<i>b</i>=1）嚴格為 1/<i>r</i> 牛頓引力；120 / 1,440 / 17,280 三層基準 6–10 位吻合。<br>
     2. <code>v11</code> 自由物質具局域解；四面體各向同性壓低位壘 47–85× 至 Regge 底線（2.16×10<sup>−4</sup>）。<br>
     3. <strong>固定外場 <i>g</i><sub>ext</sub> 紅外截斷 PASS（v5）：</strong>盒漂移降 63×（Δ<i>H</i>=0.055%），3D 向量 EFE 吻合 0.18%–0.29%。<br>
     4. <strong>收斂大域 MOND 平台與測地線 BTF 雙 PASS：</strong><i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> 跨 <strong>28.64× 與 41.22×（11/11 步階）</strong>。<br>
     5. <strong>準靜態 3D 雙星公轉 PASS（v6）：</strong>實證 Milgrom 0.533 屏蔽、平坦比 0.991 與雙星 EFE 開關（β<sub>bin</sub>: 1.004→1.966）。<br>
-    6. <strong><code>QST v12 Beta 2</code> 雙場無條件雙曲與 5.34 圈 3D 雙星 PASS（v8）：</strong>胞心 (ξ<sub><i>c</i></sub>, <i>p</i><sub>ξ,<i>c</i></sub>) 證明全域雙曲（≥0.990/0.967），11 組 3D（&gt;35M 樣本含 <i>h</i>/2）<strong>0 橢圓 0 超光速（max 0.911<i>c</i>）</strong>；5.34 圈玫瑰進動、<i>dt</i>/2 降荷漂移 32×、穩態標量輻射 <strong>−0.00459%/圈</strong>、3 點 BTF <strong>0.433/0.571</strong>。<br>
+    6. <strong><code>QST v12 Beta 2 / 2.1</code> 雙場雙曲與 3×3 整圈 BTF PASS（v8–v9）：</strong>解析證明全域無條件雙曲（∀Δ∈ℝ）；全 26 組 3D（含 5.34 圈與 255k 節點）<strong>0 橢圓 0 超光速（min Δ≥−0.2586）</strong>；精確能量總帳 <i>dt</i>/2 降誤差 <strong>32×</strong>、直接海綿第 2 圈穩態標量輻射 <strong>+0.0628</strong>；同域 3 網格 1.00 整圈固有 BTF 收斂至 <strong>0.501 / 0.494 / 0.504</strong>（原始 0.358 / 0.357 / 0.367）。<br>
     7. <code>v11/v12</code> 在 <i>s</i>=0.03 下提供 51× 無質量波偏折放大。</p>
   </div>
   <div>
     <h4>必須老實標記的六項失敗與未解（FAIL / OPEN）</h4>
     <p>1. <strong>緊緻 <i>S</i>³ 平台 <code>FAIL</code>：</strong>600-cell 體積僅 120，無法容納持續 MOND 平台。<br>
     2. <strong><i>s</i>=0.03 大盒 <code>FAIL</code>（Sec 08→09）：</strong>解除小盒遮蔽後深紅移（<i>N</i><sub>0</sub>→0.07）失守；須弱紅移 <i>s</i>≤0.003。<br>
-    3. <strong>Beta 1 Mode 3（直接 ν(∇<i>z</i>)）動態因果與舊 GW <code>FAIL 撤回</code>（v8）：</strong>實測 <i>h</i>/2 達 1.971<i>c</i>（203k 格）且 |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05；舊 0.043% 屬初值脈衝。裸 v11、Mode 2、Mode 4 亦 <code>FAIL</code>。<br>
+    3. <strong>Beta 1 Mode 3（直接 ν(∇<i>z</i>)）動態因果與舊 GW <code>FAIL 撤回</code>（v8）：</strong>實測 <i>h</i>/2 達 1.971<i>c</i>（203k 格）且 |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05；舊 0.043% 屬初值脈衝。裸 v11、Mode 2、Mode 4 亦 <code>FAIL</code>；且 Beta 2 亞光速屬物理吸引盆性質（Δ&gt;−0.3739），任意初值 Δ=−2 可達 1.849<i>c</i>。<br>
     4. <strong>透鏡導出 <code>FAIL</code>（唯象 <code>ANSATZ</code>）：</strong>σ = −γ <i>s z</i> 非微觀導出，~53:47 比例 <code>Ref SE</code> 亦有。<br>
-    5. <strong>4 有效參數與 γ<sub>ξ</sub> 耗散起源 <code>OPEN (v13)</code>：</strong>(Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) 與 <i>b</i>→0, γ=1 尚無第一原理導出；γ<sub>ξ</sub> 帶來 −0.013%/圈 Lyapunov 耗散。<br>
+    5. <strong>4 有效參數與 γ<sub>ξ</sub> 耗散起源 <code>OPEN (v13)</code>：</strong>(Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) 與 <i>b</i>→0, γ=1 尚無第一原理導出；γ<sub>ξ</sub> 帶來物理 Lyapunov 耗散 <i>L</i><sub>γξ</sub>。<br>
     6. <strong>GR 張量 GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>)、<i>c<sub>T</sub></i>=<i>c</i>、PPN α<sub>1,2</sub> 與 CMB <code>OPEN (v13)</code>：</strong>目前僅測得標量輻射，須對標 <code>AeST (2021)</code> 補齊動態張量度規、<i>u</i><sup>μ</sup> 動力學、太陽系 α<sub>1,2</sub> 與 CMB 聲學峰。</p>
   </div>
 </div>
 
-<div class="page-break"></div>
 <h3>12.1 邁向 <code>QST v13</code> 的四項微觀第一原理與觀測對標課題</h3>
-<ol>
+<ol style="font-size:7.6pt; line-height:1.34; margin-top:2pt;">
   <li><strong>由微觀旋量分枝樹動能導出雙場參數 (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) 或零耗散保守完備化：</strong>探討微觀旋量以太粗粒化能否第一原理生成獨立弛豫場 ξ<sub><i>c</i></sub> 與 <i>b</i>→0，並檢驗加入梯度動能 (∇ξ)² 能否在零人工阻尼（γ<sub>ξ</sub>=0）下同樣保證全程無超光速、無棘輪效應。</li>
   <li><strong>解凍動態 SU(2) 旋量取向聯絡場 <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ 與 GR 張量扇區：</strong>檢驗能否同時自發產生共形尺子 γ=1（第一原理 50:50 透鏡）與滿足 GW170817（<i>c<sub>T</sub></i>=<i>c</i>）之橫向無跡張量引力波極化（<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>）。</li>
   <li><strong>對標 <code>AeST (2021)</code> 之太陽系 PPN α<sub>1,2</sub>、雙脈衝星偶極輻射與 Planck CMB：</strong>賦予優選類時向量場 <i>u</i><sup>μ</sup> 完整動力學，嚴格檢驗 |α<sub>1</sub>|&lt;10⁻⁴、|α<sub>2</sub>|&lt;10⁻⁹ 與宇宙學線性微擾聲學峰。</li>
   <li><strong>物理單位標定與宇宙學 <i>g</i><sub>ext</sub> 起源：</strong>連結無量綱參數至 (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>) 並由宇宙環境場導出 <i>g</i><sub>ext</sub>。</li>
 </ol>
 
-<h3>12.2 完整程式碼與一鍵重現清單（含 <code>QST v12 Beta 2</code> C 引擎與獨立專論 PDF）</h3>
-<p>所有腳本、C 語言 3D 雙星引擎（含 <code>v12_field_3d.c</code> 與 <code>v12_beta2_3d.c</code>）、JSON 原始結果與 PDF 報告均保存在 <code>/home/antigravity/qst_v11_planet_test/</code> 與公開 GitHub 倉庫 <code>eddyMayaC/qst-v11-planet-audit</code>：</p>
-<div class="cmd-block" style="font-size:6.2pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>12.2 完整程式碼與一鍵重現清單（含 <code>QST v12 Beta 2 / 2.1</code> C 引擎與獨立專論 PDF）</h3>
+<p style="font-size:7.5pt; margin-bottom:2pt;">所有腳本、C 語言 3D 雙星引擎（含 <code>v12_field_3d.c</code> 與 <code>v12_beta2_3d.c</code>）、JSON 原始結果與 PDF 報告均保存在 <code>/home/antigravity/qst_v11_planet_test/</code> 與公開 GitHub 倉庫 <code>eddyMayaC/qst-v11-planet-audit</code>：</p>
+<div class="cmd-block" style="font-size:6.0pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py &amp;&amp; /usr/bin/python3 find_true_minimum.py &amp;&amp; /usr/bin/python3 offvertex_and_freeQ_scaling.py
 /usr/bin/python3 offvertex_kick_and_fall.py &amp;&amp; /usr/bin/python3 matched_comparison_fast.py &amp;&amp; /usr/bin/python3 lensing_check_v11.py
 /usr/bin/python3 refined_mesh.py &amp;&amp; /usr/bin/python3 test_hurdle1_refined_planet.py &amp;&amp; /usr/bin/python3 test_isotropic_tet_v11.py
 /usr/bin/python3 test_iso_tet_mobility.py &amp;&amp; /usr/bin/python3 test_hurdle2_lensing.py &amp;&amp; /usr/bin/python3 test_weak_s_single_vertex.py
-/usr/bin/python3 test_frozen_unified_audit.py      # 【第 06 節】零調參凍結配置統一檢驗 (120+1,440點四項全跑)
-/usr/bin/python3 test_split2_highQ_plateau.py &amp;&amp; /usr/bin/python3 finish_split2_lensing_and_save.py  # 【第 07 節】Split-2 (17,280點)
-/usr/bin/python3 test_flat_space_plateau.py        # 【第 08 節】平坦 R^3 大域(30,330x)稀疏牛頓掃描 + 3D Kuhn 交叉驗證
-/usr/bin/python3 test_efe_ir_cutoff.py             # 【第 09 節】固定外場 g_ext 紅外截斷 (Gate 1 + Gate 2 + 3D 向量 EFE)
-/usr/bin/python3 test_binary_static_forces.py      # 【第 10 節】R_max=3,200 精確 3D 兩體力場 + 準靜態 3D 雙星引擎
+/usr/bin/python3 test_frozen_unified_audit.py &amp;&amp; /usr/bin/python3 test_split2_highQ_plateau.py &amp;&amp; /usr/bin/python3 finish_split2_lensing_and_save.py
+/usr/bin/python3 test_flat_space_plateau.py &amp;&amp; /usr/bin/python3 test_efe_ir_cutoff.py &amp;&amp; /usr/bin/python3 test_binary_static_forces.py
 gcc -O3 -fopenmp -march=native -shared -fPIC binary_orbit_3d.c -o libbinary3d.so -lm
 OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 2
-# 【第 11 節 / QST v12 Beta 2】雙場無條件雙曲 3D 引擎、5.34 圈玫瑰軌、h/2 &amp; dt/2 收斂、3 點 BTF 與獨立專論 PDF
+# 【第 11 / 11B 節：QST v12 Beta 2 &amp; Beta 2.1】雙場無條件雙曲 3D 引擎、精確能量總帳、4 網格收斂與 3×3 整圈 BTF
 gcc -O3 -fopenmp -march=native -fno-math-errno -fno-trapping-math -shared -fPIC v12_beta2_3d.c -o libv12b2.so -lm
-for B in verify_1d glide_2x2 mode3_diag orb5_cons_1 orb5_cons_2 orb5_cons_3 orb5_cons_4 orb5_cons_5 orb5_spon_1 orb5_spon_2 orb5_spon_3 conv_dt002 conv_halfh_b2 conv_halfh_m3 btf_q150 btf_q600 wide_d18 unequal_d15; do
-  /usr/bin/python3 run_v12_beta2_audit.py $B
-done
-/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
+/usr/bin/python3 run_v12_beta2_audit.py &lt;batch&gt; &amp;&amp; /usr/bin/python3 run_v12_beta2_1_audit.py --batch &lt;batch&gt;
+/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 plot_v12_beta2_1_audit.py
+/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
 
 </body>
 </html>

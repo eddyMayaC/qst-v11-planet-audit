@@ -162,6 +162,12 @@ typedef struct {
     double *Mz_arr;
     double *dH_dm;
     double *dH_dMz;
+    /* Beta 2.1 exact energy-budget & instantaneous dissipation telemetry */
+    double last_T_z;
+    double last_T_xi;
+    double last_U_pen;
+    double last_P_gamma_xi;
+    double last_P_sponge;
 } V12B2Grid3D;
 
 static inline int IDX(int i, int j, int k, int ny, int nz) {
@@ -518,8 +524,8 @@ double v12b2_grid3d_eval_all(
     }
 
     /* 1) Node-wise kinetic + potential energies & local derivatives */
-    double E_node = 0.0;
-    #pragma omp parallel for schedule(static) reduction(+:E_node)
+    double E_node = 0.0, T_z_tot = 0.0, P_spon_z = 0.0;
+    #pragma omp parallel for schedule(static) reduction(+:E_node,T_z_tot,P_spon_z)
     for (int id = 0; id < n_tot; ++id) {
         double Ni = N[id], mi = m[id], Mzi = Mz[id];
         double r1i = r1[id], r2i = r2[id];
@@ -530,8 +536,13 @@ double v12b2_grid3d_eval_all(
 
         double Vi = (f2 > 0.0) ? pot_V_c(f2) : 0.0;
         double tz_kin = 0.5 * (pz_val * pz_val) / Mzi;
+        double tz_E = Ni * tz_kin;
         double h_loc = 0.5 * p2_mat / mi + mi * Vi + tz_kin;
         E_node += Ni * h_loc;
+        T_z_tot += tz_E;
+        if (has_pz && g->z_free[id] && g->sponge[id] > 0.0) {
+            P_spon_z += 2.0 * g->sponge[id] * tz_E;
+        }
 
         if (need_gz || need_xi_rhs) {
             dH_dm[id]  = Ni * (Vi - 0.5 * p2_mat / (mi * mi));
@@ -553,14 +564,14 @@ double v12b2_grid3d_eval_all(
     }
 
     /* 2) Cell-wise clock MOND energy + matter gradient + cell-centered xi energy & forces */
-    double E_cell = 0.0;
+    double E_cell = 0.0, T_xi_tot = 0.0, U_pen_tot = 0.0, P_spon_xi = 0.0;
     const int xe[4][2] = {{0,1},{2,3},{4,5},{6,7}};
     const int ye[4][2] = {{0,2},{1,3},{4,6},{5,7}};
     const int ze[4][2] = {{0,4},{1,5},{2,6},{3,7}};
 
     for (int ip = 0; ip < 2; ++ip) {
-        double E_part = 0.0;
-        #pragma omp parallel for schedule(static) reduction(+:E_part)
+        double E_part = 0.0, Txi_part = 0.0, Upen_part = 0.0, Pspon_part = 0.0;
+        #pragma omp parallel for schedule(static) reduction(+:E_part,Txi_part,Upen_part,Pspon_part)
         for (int i = ip; i < g->ncx; i += 2) {
             double dxi = g->dx[i], idx1 = g->inv_dx[i], idx2 = g->inv_dx2[i];
             int mat_i = (i >= g->ix0 && i < g->ix1);
@@ -650,7 +661,14 @@ double v12b2_grid3d_eval_all(
                         double Mxi_c = g->c_mxi * v_c * (nu_c * nu_c * nu_c);
                         Txi_noN  = 0.5 * (pxic * pxic) / Mxi_c;
                         Urel_noN = 0.5 * pref * v_c * K_xi * (Delta * Delta);
-                        E_part += N_c * (Txi_noN + Urel_noN);
+                        double txi_E  = N_c * Txi_noN;
+                        double upen_E = N_c * Urel_noN;
+                        E_part    += txi_E + upen_E;
+                        Txi_part  += txi_E;
+                        Upen_part += upen_E;
+                        if (g->sponge_cell[cid] > 0.0) {
+                            Pspon_part += 2.0 * g->sponge_cell[cid] * txi_E;
+                        }
 
                         if (dxi_dt != NULL) {
                             dxi_dt[cid] = (N_c / Mxi_c) * pxic;
@@ -782,7 +800,10 @@ double v12b2_grid3d_eval_all(
                 }
             }
         }
-        E_cell += E_part;
+        E_cell    += E_part;
+        T_xi_tot  += Txi_part;
+        U_pen_tot += Upen_part;
+        P_spon_xi += Pspon_part;
     }
 
     if (need_gz) {
@@ -803,8 +824,22 @@ double v12b2_grid3d_eval_all(
         }
     }
 
+    g->last_T_z        = T_z_tot;
+    g->last_T_xi       = T_xi_tot;
+    g->last_U_pen      = U_pen_tot;
+    g->last_P_gamma_xi = 2.0 * g->gamma_xi * T_xi_tot;
+    g->last_P_sponge   = P_spon_z + P_spon_xi;
+
     if (alloc_gz) free(gz_buf);
     return E_node + E_cell;
+}
+
+void v12b2_get_last_energy_budget(const V12B2Grid3D *g, double *out5) {
+    out5[0] = g->last_T_z;
+    out5[1] = g->last_T_xi;
+    out5[2] = g->last_U_pen;
+    out5[3] = g->last_P_gamma_xi;
+    out5[4] = g->last_P_sponge;
 }
 
 /*
@@ -1219,6 +1254,380 @@ void v12b2_grid3d_step_rk4(
             }
         }
     }
+
+    free(k1_r1); free(k1_r2); free(k1_p1); free(k1_p2); free(k1_z); free(k1_pz);
+    free(k2_r1); free(k2_r2); free(k2_p1); free(k2_p2); free(k2_z); free(k2_pz);
+    free(k3_r1); free(k3_r2); free(k3_p1); free(k3_p2); free(k3_z); free(k3_pz);
+    free(k4_r1); free(k4_r2); free(k4_p1); free(k4_p2); free(k4_z); free(k4_pz);
+    free(tr1); free(tr2); free(tp1); free(tp2); free(tz); free(tpz);
+    if (has_xi) {
+        free(k1_xi); free(k1_pxi); free(k2_xi); free(k2_pxi);
+        free(k3_xi); free(k3_pxi); free(k4_xi); free(k4_pxi);
+        free(txi); free(tpxi);
+    }
+}
+
+/*
+ * =========================================================================
+ * QST v12 Beta 2.1 Extended Telemetry & Exact RK4 Loss-Integral Functions
+ * (100% backward-compatible with original Beta 2 API)
+ * =========================================================================
+ *
+ * v12b2_diag_hyperbolicity_v21:
+ *   out16[0..7] = identical to v12b2_diag_hyperbolicity
+ *   out16[8]    = signed min Delta = min(xi_c - xi_eq(q_c))   [key margin vs -0.373853!]
+ *   out16[9]    = signed max Delta = max(xi_c - xi_eq(q_c))
+ *   out16[10]   = local q = sqrt(g^2 + g_ext^2) at fastest cell (max |lambda_para|)
+ *   out16[11]   = signed Delta at fastest cell
+ *   out16[12]   = x_c of fastest cell
+ *   out16[13]   = y_c of fastest cell
+ *   out16[14]   = z_c of fastest cell
+ *   out16[15]   = local q at the cell with minimum signed Delta
+ */
+void v12b2_diag_hyperbolicity_v21(
+    V12B2Grid3D *g, int clock_mode,
+    const double *z_clk, const double *pz, const double *xi_cell,
+    double *out16
+) {
+    compute_geom_v12b2(g, clock_mode, z_clk, xi_cell);
+    int ny = g->ny, nz = g->nz, ncy = g->ncy, ncz = g->ncz;
+    double s = g->s, s2 = s * s;
+    const double *N = g->N_arr, *Om = g->Om_arr, *Mz = g->Mz_arr;
+    double inv_c = 1.0 / sqrt(2.0);
+    double g_ext = sqrt(g->tab.g_ext2);
+
+    double g_max_lam = 0.0, g_max_cp = 0.0, g_min_cp2 = 1e9, g_min_cl2 = 1e9;
+    double g_max_absD = 0.0, g_max_Q_lowg = 0.0;
+    double g_min_D = 1e9, g_max_D = -1e9;
+    double g_q_fast = 0.0, g_D_fast = 0.0, g_xf = 0.0, g_yf = 0.0, g_zf = 0.0;
+    double g_q_minD = 0.0;
+    long long g_n_ell = 0, g_n_sup = 0;
+
+    #pragma omp parallel
+    {
+        double l_max_lam = 0.0, l_max_cp = 0.0, l_min_cp2 = 1e9, l_min_cl2 = 1e9;
+        double l_max_absD = 0.0, l_max_Q_lowg = 0.0;
+        double l_min_D = 1e9, l_max_D = -1e9;
+        double l_q_fast = 0.0, l_D_fast = 0.0, l_xf = 0.0, l_yf = 0.0, l_zf = 0.0;
+        double l_q_minD = 0.0;
+        long long l_n_ell = 0, l_n_sup = 0;
+
+        #pragma omp for schedule(static)
+        for (int i = 0; i < g->ncx; ++i) {
+            double idx1 = g->inv_dx[i];
+            double xc = 0.5 * (g->x[i] + g->x[i+1]);
+            for (int j = 0; j < g->ncy; ++j) {
+                double idy1 = g->inv_dy[j];
+                double yc = 0.5 * (g->y[j] + g->y[j+1]);
+                for (int k = 0; k < g->ncz; ++k) {
+                    int c[8];
+                    c[0] = IDX(i,   j,   k,   ny, nz);
+                    c[1] = IDX(i+1, j,   k,   ny, nz);
+                    c[2] = IDX(i,   j+1, k,   ny, nz);
+                    c[3] = IDX(i+1, j+1, k,   ny, nz);
+                    c[4] = c[0] + 1; c[5] = c[1] + 1; c[6] = c[2] + 1; c[7] = c[3] + 1;
+
+                    double idz1 = g->inv_dz[k];
+                    double zc = 0.5 * (g->z_ax[k] + g->z_ax[k+1]);
+                    double N_c = 0.0, Om_c = 0.0, zdot_c = 0.0;
+                    for (int a = 0; a < 8; ++a) {
+                        int id = c[a];
+                        N_c += N[id];
+                        Om_c += Om[id];
+                        zdot_c += (pz && g->z_free[id]) ? ((N[id] / Mz[id]) * pz[id]) : 0.0;
+                    }
+                    N_c *= 0.125; Om_c *= 0.125; zdot_c *= 0.125;
+
+                    double dzx2 = (z_clk[c[1]]-z_clk[c[0]])*(z_clk[c[1]]-z_clk[c[0]])
+                                + (z_clk[c[3]]-z_clk[c[2]])*(z_clk[c[3]]-z_clk[c[2]])
+                                + (z_clk[c[5]]-z_clk[c[4]])*(z_clk[c[5]]-z_clk[c[4]])
+                                + (z_clk[c[7]]-z_clk[c[6]])*(z_clk[c[7]]-z_clk[c[6]]);
+                    double dzy2 = (z_clk[c[2]]-z_clk[c[0]])*(z_clk[c[2]]-z_clk[c[0]])
+                                + (z_clk[c[3]]-z_clk[c[1]])*(z_clk[c[3]]-z_clk[c[1]])
+                                + (z_clk[c[6]]-z_clk[c[4]])*(z_clk[c[6]]-z_clk[c[4]])
+                                + (z_clk[c[7]]-z_clk[c[5]])*(z_clk[c[7]]-z_clk[c[5]]);
+                    double dzz2 = (z_clk[c[4]]-z_clk[c[0]])*(z_clk[c[4]]-z_clk[c[0]])
+                                + (z_clk[c[5]]-z_clk[c[1]])*(z_clk[c[5]]-z_clk[c[1]])
+                                + (z_clk[c[6]]-z_clk[c[2]])*(z_clk[c[6]]-z_clk[c[2]])
+                                + (z_clk[c[7]]-z_clk[c[3]])*(z_clk[c[7]]-z_clk[c[3]]);
+                    double g2_bar = 0.25 * (s2 / (Om_c * Om_c)) * (dzx2 * idx1 * idx1 + dzy2 * idy1 * idy1 + dzz2 * idz1 * idz1);
+
+                    double gx = 0.25 * ((z_clk[c[1]]-z_clk[c[0]])+(z_clk[c[3]]-z_clk[c[2]])+
+                                        (z_clk[c[5]]-z_clk[c[4]])+(z_clk[c[7]]-z_clk[c[6]])) * idx1;
+                    double gy = 0.25 * ((z_clk[c[2]]-z_clk[c[0]])+(z_clk[c[3]]-z_clk[c[1]])+
+                                        (z_clk[c[6]]-z_clk[c[4]])+(z_clk[c[7]]-z_clk[c[5]])) * idy1;
+                    double gz_v = 0.25 * ((z_clk[c[4]]-z_clk[c[0]])+(z_clk[c[5]]-z_clk[c[1]])+
+                                          (z_clk[c[6]]-z_clk[c[2]])+(z_clk[c[7]]-z_clk[c[3]])) * idz1;
+                    double g2_avg = (s2 / (Om_c * Om_c)) * (gx*gx + gy*gy + gz_v*gz_v);
+                    double g2 = (clock_mode == 5) ? g2_bar : g2_avg;
+                    double g_c = sqrt(g2);
+                    double q2 = g2 + g->tab.g_ext2;
+                    double q_c = sqrt(q2);
+                    double Q_c = s * zdot_c * inv_c / N_c;
+
+                    if (g_c < 3.0 * g_ext) {
+                        double qr = fabs(Q_c) / g_ext;
+                        if (qr > l_max_Q_lowg) l_max_Q_lowg = qr;
+                    }
+
+                    if (g->tab.is_ref_b1) {
+                        if (1.0 > l_max_lam) { l_max_lam = 1.0; l_q_fast = q_c; l_D_fast = 0.0; l_xf = xc; l_yf = yc; l_zf = zc; }
+                        if (1.0 > l_max_cp) l_max_cp = 1.0;
+                        if (1.0 < l_min_cp2) l_min_cp2 = 1.0;
+                        if (1.0 < l_min_cl2) l_min_cl2 = 1.0;
+                        continue;
+                    }
+
+                    double u = (0.5 * log(q2) - g->tab.log_q_min) * g->tab.inv_dlog;
+                    int idx = (int)u;
+                    if (idx < 0) { idx = 0; u = 0.0; }
+                    if (idx >= g->tab.n_tab - 1) { idx = g->tab.n_tab - 2; u = (double)idx + 1.0; }
+                    double t = u - (double)idx;
+
+                    double mu_c, dmu_dt, nu2_c, dnu2_dt;
+                    eval_hermite(g->tab.mu_tab,  g->tab.mmu_tab,  idx, t, &mu_c,  &dmu_dt);
+                    eval_hermite(g->tab.nu2_tab, g->tab.mnu2_tab, idx, t, &nu2_c, &dnu2_dt);
+                    double d1_mu  = dmu_dt  / g->tab.dlog;
+                    double d1_nu2 = dnu2_dt / g->tab.dlog;
+                    double d2_mu  = (1.0 - t) * g->tab.d2mu_tab[idx]  + t * g->tab.d2mu_tab[idx + 1];
+                    double d2_nu2 = (1.0 - t) * g->tab.d2nu2_tab[idx] + t * g->tab.d2nu2_tab[idx + 1];
+
+                    double lam_l = 0.0, cp2 = 0.0, cl2 = 0.0, Delta = 0.0;
+
+                    if (clock_mode == 5 && xi_cell != NULL) {
+                        int cid = CIDX(i, j, k, ncy, ncz);
+                        double xic = xi_cell[cid];
+                        double nu_c = exp(xic);
+                        double xi_eq = log(g->Lambda * mu_c);
+                        Delta = xic - xi_eq;
+                        if (fabs(Delta) > l_max_absD) l_max_absD = fabs(Delta);
+                        if (Delta < l_min_D) { l_min_D = Delta; l_q_minD = q_c; }
+                        if (Delta > l_max_D) l_max_D = Delta;
+
+                        double K = g->kappa_xi * mu_c * q2;
+                        double lmu1 = d1_mu / mu_c;
+                        double lmu2 = (d2_mu / mu_c) - lmu1 * lmu1;
+                        double xip_og = lmu1 / q2;
+                        double xip    = g_c * xip_og;
+                        double xipp   = xip_og + (g2 / (q2 * q2)) * (lmu2 - 2.0 * lmu1);
+
+                        double K_l  = K * (2.0 + lmu1);
+                        double K_ll = K * ((2.0 + lmu1) * (2.0 + lmu1) + lmu2);
+                        double Kp_og = K_l / q2;
+                        double Kp    = g_c * Kp_og;
+                        double Kpp   = Kp_og + (g2 / (q2 * q2)) * (K_ll - 2.0 * K_l);
+
+                        double mu_eff  = mu_c  - K * xip_og * Delta + 0.5 * Kp_og * Delta * Delta;
+                        double Ppp_eff = nu2_c + K * xip * xip - (K * xipp + 2.0 * Kp * xip) * Delta + 0.5 * Kpp * Delta * Delta;
+
+                        cp2 = mu_eff / nu_c;
+                        cl2 = Ppp_eff / nu_c;
+                        lam_l = sqrt(cl2 > 0.0 ? cl2 : 0.0);
+                    } else if (clock_mode == 3) {
+                        double nup_og = d1_nu2 / q2;
+                        double nup = g_c * nup_og;
+                        double nupp = nup_og + (g2 / (q2 * q2)) * (d2_nu2 - 2.0 * d1_nu2);
+                        double a_c = Q_c * nup / nu2_c;
+                        cl2 = a_c * a_c + (1.0 - 0.5 * (Q_c * Q_c) * nupp / nu2_c);
+                        lam_l = fabs(a_c) + sqrt(cl2 > 0.0 ? cl2 : 0.0);
+                        cp2 = (mu_c - 0.5 * (Q_c * Q_c) * nup_og) / nu2_c;
+                    } else if (clock_mode == 1) {
+                        cp2 = mu_c;
+                        cl2 = nu2_c;
+                        lam_l = sqrt(cl2 > 0.0 ? cl2 : 0.0);
+                    }
+
+                    double cp = sqrt(cp2 > 0.0 ? cp2 : 0.0);
+                    if (lam_l > l_max_lam) {
+                        l_max_lam = lam_l; l_q_fast = q_c; l_D_fast = Delta;
+                        l_xf = xc; l_yf = yc; l_zf = zc;
+                    }
+                    if (cp > l_max_cp) l_max_cp = cp;
+                    if (cp2 < l_min_cp2) l_min_cp2 = cp2;
+                    if (cl2 < l_min_cl2) l_min_cl2 = cl2;
+                    if (cp2 < 0.0 || cl2 < 0.0) l_n_ell++;
+                    if (lam_l > 1.0001 || cp > 1.0001) l_n_sup++;
+                }
+            }
+        }
+
+        #pragma omp critical
+        {
+            if (l_max_lam > g_max_lam) {
+                g_max_lam = l_max_lam; g_q_fast = l_q_fast; g_D_fast = l_D_fast;
+                g_xf = l_xf; g_yf = l_yf; g_zf = l_zf;
+            }
+            if (l_max_cp > g_max_cp) g_max_cp = l_max_cp;
+            if (l_min_cp2 < g_min_cp2) g_min_cp2 = l_min_cp2;
+            if (l_min_cl2 < g_min_cl2) g_min_cl2 = l_min_cl2;
+            if (l_max_absD > g_max_absD) g_max_absD = l_max_absD;
+            if (l_max_Q_lowg > g_max_Q_lowg) g_max_Q_lowg = l_max_Q_lowg;
+            if (l_min_D < g_min_D) { g_min_D = l_min_D; g_q_minD = l_q_minD; }
+            if (l_max_D > g_max_D) g_max_D = l_max_D;
+            g_n_ell += l_n_ell;
+            g_n_sup += l_n_sup;
+        }
+    }
+
+    if (clock_mode != 5 || xi_cell == NULL) { g_min_D = 0.0; g_max_D = 0.0; g_q_minD = 0.0; }
+    out16[0]  = g_max_lam;
+    out16[1]  = g_max_cp;
+    out16[2]  = g_min_cp2;
+    out16[3]  = g_min_cl2;
+    out16[4]  = g_max_absD;
+    out16[5]  = (double)g_n_ell;
+    out16[6]  = (double)g_n_sup;
+    out16[7]  = g_max_Q_lowg;
+    out16[8]  = g_min_D;
+    out16[9]  = g_max_D;
+    out16[10] = g_q_fast;
+    out16[11] = g_D_fast;
+    out16[12] = g_xf;
+    out16[13] = g_yf;
+    out16[14] = g_zf;
+    out16[15] = g_q_minD;
+}
+
+/*
+ * Classical RK4 with exact 4th-order stage-weighted Lyapunov & sponge dissipation integrals:
+ *   H(t) + L_gamma_xi(t) + L_sponge(t) - H(0) = pure RK4 numerical integration error!
+ */
+void v12b2_grid3d_step_rk4_v21(
+    V12B2Grid3D *g, int clock_mode,
+    double *r1, double *r2, double *p1, double *p2,
+    double *z_clk, double *pz,
+    double *xi_cell, double *pxi_cell,
+    double dt, int n_steps,
+    double *loss_gamma_xi_inout,
+    double *loss_sponge_inout
+) {
+    int n = g->n_tot;
+    int nc = g->n_cells;
+    int has_xi = (clock_mode == 5 && !g->tab.is_ref_b1 && xi_cell != NULL && pxi_cell != NULL);
+
+    double *k1_r1 = (double*)malloc(n * sizeof(double)), *k1_r2 = (double*)malloc(n * sizeof(double));
+    double *k1_p1 = (double*)malloc(n * sizeof(double)), *k1_p2 = (double*)malloc(n * sizeof(double));
+    double *k1_z  = (double*)malloc(n * sizeof(double)), *k1_pz = (double*)malloc(n * sizeof(double));
+
+    double *k2_r1 = (double*)malloc(n * sizeof(double)), *k2_r2 = (double*)malloc(n * sizeof(double));
+    double *k2_p1 = (double*)malloc(n * sizeof(double)), *k2_p2 = (double*)malloc(n * sizeof(double));
+    double *k2_z  = (double*)malloc(n * sizeof(double)), *k2_pz = (double*)malloc(n * sizeof(double));
+
+    double *k3_r1 = (double*)malloc(n * sizeof(double)), *k3_r2 = (double*)malloc(n * sizeof(double));
+    double *k3_p1 = (double*)malloc(n * sizeof(double)), *k3_p2 = (double*)malloc(n * sizeof(double));
+    double *k3_z  = (double*)malloc(n * sizeof(double)), *k3_pz = (double*)malloc(n * sizeof(double));
+
+    double *k4_r1 = (double*)malloc(n * sizeof(double)), *k4_r2 = (double*)malloc(n * sizeof(double));
+    double *k4_p1 = (double*)malloc(n * sizeof(double)), *k4_p2 = (double*)malloc(n * sizeof(double));
+    double *k4_z  = (double*)malloc(n * sizeof(double)), *k4_pz = (double*)malloc(n * sizeof(double));
+
+    double *tr1 = (double*)malloc(n * sizeof(double)), *tr2 = (double*)malloc(n * sizeof(double));
+    double *tp1 = (double*)malloc(n * sizeof(double)), *tp2 = (double*)malloc(n * sizeof(double));
+    double *tz  = (double*)malloc(n * sizeof(double)), *tpz = (double*)malloc(n * sizeof(double));
+
+    double *k1_xi = NULL, *k1_pxi = NULL, *k2_xi = NULL, *k2_pxi = NULL;
+    double *k3_xi = NULL, *k3_pxi = NULL, *k4_xi = NULL, *k4_pxi = NULL;
+    double *txi = NULL, *tpxi = NULL;
+    if (has_xi) {
+        k1_xi = (double*)malloc(nc * sizeof(double)); k1_pxi = (double*)malloc(nc * sizeof(double));
+        k2_xi = (double*)malloc(nc * sizeof(double)); k2_pxi = (double*)malloc(nc * sizeof(double));
+        k3_xi = (double*)malloc(nc * sizeof(double)); k3_pxi = (double*)malloc(nc * sizeof(double));
+        k4_xi = (double*)malloc(nc * sizeof(double)); k4_pxi = (double*)malloc(nc * sizeof(double));
+        txi   = (double*)malloc(nc * sizeof(double)); tpxi   = (double*)malloc(nc * sizeof(double));
+    }
+
+    double h2 = 0.5 * dt, c6 = dt / 6.0;
+    double L_gam = (loss_gamma_xi_inout != NULL) ? (*loss_gamma_xi_inout) : 0.0;
+    double L_spn = (loss_sponge_inout   != NULL) ? (*loss_sponge_inout)   : 0.0;
+
+    for (int st = 0; st < n_steps; ++st) {
+        /* Stage 1 */
+        v12b2_grid3d_eval_all(
+            g, clock_mode, r1, r2, p1, p2, z_clk, pz, xi_cell, pxi_cell,
+            NULL, NULL, k1_r1, k1_r2, k1_p1, k1_p2, k1_z, k1_pz, k1_xi, k1_pxi
+        );
+        double pg1 = g->last_P_gamma_xi, ps1 = g->last_P_sponge;
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; ++i) {
+            tr1[i] = r1[i] + h2 * k1_r1[i]; tr2[i] = r2[i] + h2 * k1_r2[i];
+            tp1[i] = p1[i] + h2 * k1_p1[i]; tp2[i] = p2[i] + h2 * k1_p2[i];
+            tz[i]  = z_clk[i] + h2 * k1_z[i]; tpz[i] = pz[i] + h2 * k1_pz[i];
+        }
+        if (has_xi) {
+            #pragma omp parallel for schedule(static)
+            for (int c = 0; c < nc; ++c) {
+                txi[c] = xi_cell[c] + h2 * k1_xi[c]; tpxi[c] = pxi_cell[c] + h2 * k1_pxi[c];
+            }
+        }
+
+        /* Stage 2 */
+        v12b2_grid3d_eval_all(
+            g, clock_mode, tr1, tr2, tp1, tp2, tz, tpz, txi, tpxi,
+            NULL, NULL, k2_r1, k2_r2, k2_p1, k2_p2, k2_z, k2_pz, k2_xi, k2_pxi
+        );
+        double pg2 = g->last_P_gamma_xi, ps2 = g->last_P_sponge;
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; ++i) {
+            tr1[i] = r1[i] + h2 * k2_r1[i]; tr2[i] = r2[i] + h2 * k2_r2[i];
+            tp1[i] = p1[i] + h2 * k2_p1[i]; tp2[i] = p2[i] + h2 * k2_p2[i];
+            tz[i]  = z_clk[i] + h2 * k2_z[i]; tpz[i] = pz[i] + h2 * k2_pz[i];
+        }
+        if (has_xi) {
+            #pragma omp parallel for schedule(static)
+            for (int c = 0; c < nc; ++c) {
+                txi[c] = xi_cell[c] + h2 * k2_xi[c]; tpxi[c] = pxi_cell[c] + h2 * k2_pxi[c];
+            }
+        }
+
+        /* Stage 3 */
+        v12b2_grid3d_eval_all(
+            g, clock_mode, tr1, tr2, tp1, tp2, tz, tpz, txi, tpxi,
+            NULL, NULL, k3_r1, k3_r2, k3_p1, k3_p2, k3_z, k3_pz, k3_xi, k3_pxi
+        );
+        double pg3 = g->last_P_gamma_xi, ps3 = g->last_P_sponge;
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; ++i) {
+            tr1[i] = r1[i] + dt * k3_r1[i]; tr2[i] = r2[i] + dt * k3_r2[i];
+            tp1[i] = p1[i] + dt * k3_p1[i]; tp2[i] = p2[i] + dt * k3_p2[i];
+            tz[i]  = z_clk[i] + dt * k3_z[i]; tpz[i] = pz[i] + dt * k3_pz[i];
+        }
+        if (has_xi) {
+            #pragma omp parallel for schedule(static)
+            for (int c = 0; c < nc; ++c) {
+                txi[c] = xi_cell[c] + dt * k3_xi[c]; tpxi[c] = pxi_cell[c] + dt * k3_pxi[c];
+            }
+        }
+
+        /* Stage 4 */
+        v12b2_grid3d_eval_all(
+            g, clock_mode, tr1, tr2, tp1, tp2, tz, tpz, txi, tpxi,
+            NULL, NULL, k4_r1, k4_r2, k4_p1, k4_p2, k4_z, k4_pz, k4_xi, k4_pxi
+        );
+        double pg4 = g->last_P_gamma_xi, ps4 = g->last_P_sponge;
+
+        L_gam += c6 * (pg1 + 2.0*pg2 + 2.0*pg3 + pg4);
+        L_spn += c6 * (ps1 + 2.0*ps2 + 2.0*ps3 + ps4);
+
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; ++i) {
+            r1[i] += c6 * (k1_r1[i] + 2.0*k2_r1[i] + 2.0*k3_r1[i] + k4_r1[i]);
+            r2[i] += c6 * (k1_r2[i] + 2.0*k2_r2[i] + 2.0*k3_r2[i] + k4_r2[i]);
+            p1[i] += c6 * (k1_p1[i] + 2.0*k2_p1[i] + 2.0*k3_p1[i] + k4_p1[i]);
+            p2[i] += c6 * (k1_p2[i] + 2.0*k2_p2[i] + 2.0*k3_p2[i] + k4_p2[i]);
+            z_clk[i] += c6 * (k1_z[i]  + 2.0*k2_z[i]  + 2.0*k3_z[i]  + k4_z[i]);
+            pz[i]    += c6 * (k1_pz[i] + 2.0*k2_pz[i] + 2.0*k3_pz[i] + k4_pz[i]);
+        }
+        if (has_xi) {
+            #pragma omp parallel for schedule(static)
+            for (int c = 0; c < nc; ++c) {
+                xi_cell[c]  += c6 * (k1_xi[c]  + 2.0*k2_xi[c]  + 2.0*k3_xi[c]  + k4_xi[c]);
+                pxi_cell[c] += c6 * (k1_pxi[c] + 2.0*k2_pxi[c] + 2.0*k3_pxi[c] + k4_pxi[c]);
+            }
+        }
+    }
+
+    if (loss_gamma_xi_inout != NULL) *loss_gamma_xi_inout = L_gam;
+    if (loss_sponge_inout   != NULL) *loss_sponge_inout   = L_spn;
 
     free(k1_r1); free(k1_r2); free(k1_p1); free(k1_p2); free(k1_z); free(k1_pz);
     free(k2_r1); free(k2_r2); free(k2_p1); free(k2_p2); free(k2_z); free(k2_pz);

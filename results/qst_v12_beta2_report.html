@@ -454,23 +454,24 @@
 <p>相對於旋量以太靜止系四維速度 <i>u</i><sup>μ</sup>（3+1 ADM 切片下 <i>ds</i>² = −<i>N</i>² <i>dt</i>² + Ω² <i>d</i><b>x</b>²，<i>N</i> = <i>e</i><sup><i>sz</i></sup>，Ω = <i>e</i><sup>−<i>sz</i></sup>，基準光速 <i>c</i> = √2），<code>QST v12 Beta 2</code> 的連續體作用量密度為：</p>
 
 <div class="eq">
-  𝓛<sub>v12b2</sub> = Ω³ <i>N</i> [ <i>e</i><sup>ξ</sup> <i>Q</i>² − <i>P</i><sub>EFE</sub>(<i>g</i>) − ½ <i>K</i><sub>ξ</sub>(<i>g</i>) (ξ − ξ<sub>eq</sub>(<i>g</i>))² + Φ(ξ) (<i>u</i><sup>μ</sup>∂<sub>μ</sub>ξ)² / (<i>s</i>² ω₀²) ] + 𝓛<sub>matter</sub>(ψ, <i>z</i>)<br>
+  𝓛<sub>v12b2</sub> = (2/<i>s</i>²) Ω³ <i>N</i> [ ½ <i>e</i><sup>ξ</sup> <i>Q</i>² − <i>P</i><sub>EFE</sub>(<i>q</i>) − ½ <i>K</i><sub>ξ</sub>(<i>q</i>) (ξ − ξ<sub>eq</sub>(<i>q</i>))² + Φ(ξ) (<i>u</i><sup>μ</sup>∂<sub>μ</sub>ξ)² / (2 ω₀²) ] + 𝓛<sub>matter</sub>(ψ, <i>z</i>)<br>
   其中 <i>Q</i> ≡ <i>s u</i><sup>μ</sup>∇<sub>μ</sub><i>z</i> / <i>c</i> = <i>sż</i> / (<i>cN</i>)，&nbsp;
-  ξ<sub>eq</sub>(<i>g</i>) ≡ ln[ Λ μ<sub>EFE</sub>(<i>g</i>) ]，&nbsp;
-  <i>K</i><sub>ξ</sub>(<i>g</i>) ≡ κ<sub>ξ</sub> μ<sub>EFE</sub>(<i>g</i>) <i>g</i>²，&nbsp;
+  <i>q</i> ≡ √(<i>g</i>² + <i>g</i><sub>ext</sub>²)，&nbsp;
+  ξ<sub>eq</sub>(<i>q</i>) ≡ ln[ Λ μ<sub>EFE</sub>(<i>q</i>) ]，&nbsp;
+  <i>K</i><sub>ξ</sub>(<i>q</i>) ≡ κ<sub>ξ</sub> μ<sub>EFE</sub>(<i>q</i>) <i>q</i>²，&nbsp;
   Φ(ξ) ≡ (κ<sub>ξ</sub> / (<i>C̄</i>² Λ³)) <i>e</i><sup>3ξ</sup>
 </div>
 
-<p>這裡 <i>C̄</i> = 1/<i>a</i>₀ 為場線性區剛度尺度，Φ(ξ) ∝ <i>e</i><sup>3ξ</sup> 的三指數結構是為了讓深 MOND 區（<i>e</i><sup>ξ</sup> ≈ Λ <i>g</i>/<i>a</i>₀）之局部固有弛豫頻率 ω<sub>local</sub>²(<i>g</i>) = <i>K</i><sub>ξ</sub>(<i>g</i>)/[Φ(ξ<sub>eq</sub>)/ω₀²] → <strong>ω₀² 嚴格獨立於梯度 <i>g</i></strong>（由牛頓核心到超低梯度外暈全空間頻率一致，不產生數值剛性）。對 <i>ż</i> 與 ξ̇ 做勒讓德變換，得到全域嚴格正定、顯式無鬼之正則哈密頓量（連同離散節點時鐘慣性質量 <i>M<sub>z,i</sub></i> = (2/<i>c</i>²) Ω<sub><i>i</i></sub>³ <i>e</i><sup>ξ̄<sub><i>i</i></sub></sup> = Ω<sub><i>i</i></sub>³ <i>e</i><sup>ξ̄<sub><i>i</i></sub></sup> 與胞心慣性質量 <i>M</i><sub>ξ,<i>c</i></sub> = (2/<i>s</i>²) <i>v<sub>c</sub></i> Φ(ξ<sub><i>c</i></sub>) / ω₀²）：</p>
+<p>這裡 <i>C̄</i> = 1.342903 = <i>g</i><sub>*</sub>/<i>a</i><sub>0,eff</sub> 為深 MOND 樹無量綱斜率常數，Φ(ξ) ∝ <i>e</i><sup>3ξ</sup> 的三指數結構是為了讓深 MOND 區（<i>q</i> ≪ 1, <i>e</i><sup>ξ</sup> ≈ Λ <i>C̄ q</i>）之局部固有弛豫頻率 ω<sub>r</sub>(<i>q</i>) = ω₀ (<i>C̄ q</i>/μ<sub>EFE</sub>(<i>q</i>)) ≈ <strong>ω₀ = 3.000 均勻獨立於梯度</strong>（強場核心 <i>q</i> ≥ 1 時隨 <i>q</i> 上升，詳見 Beta 2.1 報告 §1.2）。對 <i>ż</i> 與 ξ̇ 做勒讓德變換，得到全域嚴格正定、顯式無鬼之正則哈密頓量（連同離散節點時鐘慣性質量 <i>M<sub>z,i</sub></i> = (2/<i>c</i>²) Ω<sub><i>i</i></sub>³ <i>e</i><sup>ξ̄<sub><i>i</i></sub></sup> = Ω<sub><i>i</i></sub>³ <i>e</i><sup>ξ̄<sub><i>i</i></sub></sup> 與胞心慣性質量 <i>M</i><sub>ξ,<i>c</i></sub> = (2/<i>s</i>²) <i>v<sub>c</sub></i> Φ(ξ<sub><i>c</i></sub>) / ω₀²）：</p>
 
 <div class="eq">
   <i>H</i><sub>v12b2</sub> = <i>T<sub>z</sub></i> + <i>T</i><sub>ξ</sub> + <i>E</i><sub>pot</sub> + <i>E</i><sub>pen</sub> + <i>E</i><sub>matter</sub> &gt; 0,&nbsp;&nbsp;
   <i>T<sub>z</sub></i> = ∑<sub><i>i</i></sub> <i>N<sub>i</sub> p<sub>z,i</sub></i>² / (2 <i>V<sub>i</sub> M<sub>z,i</sub></i>),&nbsp;&nbsp;
   <i>T</i><sub>ξ</sub> = ∑<sub><i>c</i></sub> <i>N<sub>c</sub> p</i><sub>ξ,<i>c</i></sub>² / (2 <i>M</i><sub>ξ,<i>c</i></sub>),&nbsp;&nbsp;
-  <i>E</i><sub>pen</sub> = ∑<sub><i>c</i></sub> ½ <i>v<sub>c</sub> N<sub>c</sub></i> Ω<sub><i>c</i></sub>³ <i>K</i><sub>ξ</sub>(<i>ḡ<sub>c</sub></i>) Δ<sub><i>c</i></sub>²
+  <i>E</i><sub>pen</sub> = ∑<sub><i>c</i></sub> ½ <i>v<sub>c</sub> N<sub>c</sub></i> Ω<sub><i>c</i></sub>³ <i>K</i><sub>ξ</sub>(<i>q̄<sub>c</sub></i>) Δ<sub><i>c</i></sub>²
 </div>
 
-<p>其中 Δ<sub><i>c</i></sub> ≡ ξ<sub><i>c</i></sub> − ξ<sub>eq</sub>(<i>ḡ<sub>c</sub></i>) 為弛豫場對局部 MOND 平衡的偏離。正則運動方程再加上物理 Lyapunov 阻尼項 −γ<sub>ξ</sub> <i>p</i><sub>ξ,<i>c</i></sub>（僅作用於弛豫場動量，<strong>完全不作用於物質 ψ 或時鐘 <i>z</i></strong>）：</p>
+<p>其中 Δ<sub><i>c</i></sub> ≡ ξ<sub><i>c</i></sub> − ξ<sub>eq</sub>(<i>q̄<sub>c</sub></i>) 為弛豫場對局部 MOND 平衡的偏離。正則運動方程再加上物理 Lyapunov 阻尼項 −γ<sub>ξ</sub> <i>p</i><sub>ξ,<i>c</i></sub>（僅作用於弛豫場動量，<strong>完全不作用於物質 ψ 或時鐘 <i>z</i></strong>）：</p>
 
 <div class="eq">
   ∂<sub><i>t</i></sub> <i>p</i><sub>ξ,<i>c</i></sub> = −∂<i>H</i><sub>v12b2</sub> / ∂ξ<sub><i>c</i></sub> − γ<sub>ξ</sub> <i>p</i><sub>ξ,<i>c</i></sub> &nbsp;&nbsp;⇒&nbsp;&nbsp;
@@ -483,7 +484,7 @@
 </div>
 
 <h3>2.2 全域無條件雙曲與罰項剛度重算定理（回答審計建議 #2）</h3>
-<p>審計建議特別叮囑：「若改由獨立弛豫場 ξ 控制 ν，懲罰項增加的剛度要重新計算。」定義含罰項之有效空間勢能 <i>P</i><sub>eff</sub>(<i>g</i>; ξ) ≡ <i>P</i><sub>EFE</sub>(<i>g</i>) + ½ <i>K</i><sub>ξ</sub>(<i>g</i>) [ξ − ξ<sub>eq</sub>(<i>g</i>)]²，其中 <i>K</i><sub>ξ</sub>(<i>g</i>) = κ<sub>ξ</sub> μ<sub>EFE</sub>(<i>g</i>) <i>g</i>²。由於時鐘動能 <i>e</i><sup>ξ</sup><i>Q</i>² 與弛豫場動能 Φ(ξ)ξ̇² <strong>完全不含 ∇<i>z</i> 或 ∇ξ</strong>，混合時空導數 𝓛<sub><i>Q</i>,∇<i>z</i></sub> ≡ 0 與 𝓛<sub>ξ̇,∇<i>z</i></sub> ≡ 0 恆為零！因此對<strong>任意動態背景（∀<i>ż</i>, ∀∇<i>z</i>, ∀ξ, ∀ξ̇）</strong>，<i>z</i> 場的精確主符號特徵波速恆為純對稱二次型（無線性 2<i>a</i>λ 移位項）：</p>
+<p>審計建議特別叮囑：「若改由獨立弛豫場 ξ 控制 ν，懲罰項增加的剛度要重新計算。」定義含罰項之有效空間勢能 <i>P</i><sub>eff</sub>(<i>g</i>; ξ) ≡ <i>P</i><sub>EFE</sub>(<i>q</i>) + ½ <i>K</i><sub>ξ</sub>(<i>q</i>) [ξ − ξ<sub>eq</sub>(<i>q</i>)]²，其中 <i>K</i><sub>ξ</sub>(<i>q</i>) = κ<sub>ξ</sub> μ<sub>EFE</sub>(<i>q</i>) <i>q</i>²（<i>q</i>² = <i>g</i>² + <i>g</i><sub>ext</sub>²）。由於時鐘動能 <i>e</i><sup>ξ</sup><i>Q</i>² 與弛豫場動能 Φ(ξ)ξ̇² <strong>完全不含 ∇<i>z</i> 或 ∇ξ</strong>，混合時空導數 𝓛<sub><i>Q</i>,∇<i>z</i></sub> ≡ 0 與 𝓛<sub>ξ̇,∇<i>z</i></sub> ≡ 0 恆為零！因此對<strong>任意動態背景（∀<i>ż</i>, ∀∇<i>z</i>, ∀ξ, ∀ξ̇）</strong>，<i>z</i> 場的精確主符號特徵波速恆為純對稱二次型（無線性 2<i>a</i>λ 移位項）：</p>
 
 <div class="eq">
   <i>c</i><sub>⊥</sub>² / <i>c</i>² = μ<sub>eff</sub>(<i>g</i>; ξ) / <i>e</i><sup>ξ</sup>,&nbsp;&nbsp;
