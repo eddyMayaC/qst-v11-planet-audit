@@ -59,6 +59,7 @@ def main():
     fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
     fig8_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_audit.png"))
     fig9_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_1_audit.png"))
+    fig10_b64 = img_to_b64(os.path.join(OUT_DIR, "se_vss_addon_elimination_audit.png"))
 
     v12_specs = [
         ("glide_bare_unboosted", "單星滑行 2×2：裸 v11 (p_z=0)",            "bad", "切倫科夫拖曳，僅留速 19.16% (Δx=2.38)"),
@@ -295,7 +296,7 @@ def main():
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 → v12 Beta 2.1 與 MOND 數值審核、紅外截斷與全動態 3D 雙星公轉總報告 (v9)</title>
+<title>QST SE / VSS / v11 → v12 Beta 2.1 與 SE/VSS 消除外掛審計總報告 (v10)</title>
 <style>
   @page {{
     size: A4;
@@ -311,7 +312,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 → v12 BETA 2.1 TWO-FIELD 3D AUDIT (v9)  /  01 JAN 2027";
+      content: "v11 → v12 BETA 2.1 + SE/VSS ADD-ON AUDIT (v10)  /  02 JAN 2027";
       font-family: "Noto Sans CJK TC", sans-serif;
       font-size: 7.5pt;
       color: #0d5c63;
@@ -577,7 +578,7 @@ def main():
 <!-- ==================== PAGE 1: COVER & EXECUTIVE AUDIT ==================== -->
 <div class="banner-top">
   <span>QST / QUANTUM SPIN TORSION &nbsp;·&nbsp; SE–VSS–MOND → QST v12 BETA 2 COMPUTATIONAL AUDIT</span>
-  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v9 (BETA 2.1)</span>
+  <span>02 JANUARY 2027 &nbsp;·&nbsp; REVISION v10 (BETA 2.1 + SE/VSS AUDIT)</span>
 </div>
 
 <div class="title-block">
@@ -1436,43 +1437,96 @@ def main():
   </div>
 </div>
 
+<!-- ==================== SECTION 11C: SE / VSS ADD-ON ELIMINATION AUDIT (REV v10) ==================== -->
+<div class="page-break"></div>
+<h2 style="margin-top:2pt;"><span class="sec-num">11C /</span> SE / VSS 微觀層面消除外掛審計（Rev v10，詳見獨立技術附錄）</h2>
+
+<p style="font-size:7.65pt; line-height:1.36; margin-bottom:4pt;">為回應「能否回到 QST SE（Spinor Ether）或 VSS（Vortex–String Superfluid）底層消除 Beta 2.1 的四項現象學外掛？」之核心追問，Rev v10 建立獨立審計腳本 <code>test_se_vss_no_addon.py</code> 與精確正則 3D C 引擎 <code>se_vss_conservative_3d.c</code>（Mode 6/7/8 有限差分哈密頓導數誤差 10<sup>−8</sup>–10<sup>−11</sup>），完成解析 No-Go 證明與 8 組活體 3D 雙星對決（詳見獨立 4 頁附錄 <code>QST_SE_VSS_Addon_Elimination_Appendix.pdf</code>）：</p>
+
+<table style="font-size:6.8pt; margin-bottom:4pt;">
+  <thead>
+    <tr>
+      <th style="width:20%;">檢驗路線 / 外掛項目</th>
+      <th style="width:66%;">精確數學核對與活體 3D 雙星實測證據（<code>se_vss_addon_elimination_audit.json</code>）</th>
+      <th style="width:14%;">裁定</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="bad">
+      <td><strong>空間側 1：VSS Scar<br>（v11 附錄 A）</strong></td>
+      <td>精確 4 鏈 <i>K</i><sub>φ</sub> 橫掃 τ<sub>0</sub>∈[10<sup>−4</sup>, 10<sup>2</sup>]：快區（τ<sub>0</sub>≤10<sup>−2</sup>）引發 <strong>103%–433% 切連科夫煞車</strong>；慢區（τ<sub>0</sub>≥10<sup>−1</sup>）將 MOND 硬化崩毀至 <strong>1.3%–18%</strong>。全空間零通過窗口（Kramers–Kronig 必然性）。</td>
+      <td><span class="badge b-fail">NO-GO</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>空間側 2：活體黃金樹<br>（v11 §19, <i>N</i>=12）</strong></td>
+      <td>對稱壓縮樹靜態 Schur 補吻合遞推至 <strong>3.94×10<sup>−12</sup></strong>（μ<sub>stat</sub>=0.000138）；橫掃 9 個量級內部慣量 <i>m</i><sub>int</sub>∈[10<sup>−8</sup>, 10<sup>1</sup>]，最低聲學波速恆滿足 <strong><i>c</i><sub>ac</sub> ≤ 0.016593（Mach ≥ 4.04 超音速）</strong>。不動 <i>M<sub>z</sub></i> 絕無解。</td>
+      <td><span class="badge b-fail">NO-GO</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>可於 SE/VSS 收斂：<br>γ=1、Λ=φ²、<i>u</i>=<i>n</i><sup>3/2</sup></strong></td>
+      <td>SE 局域零錐不變 Ω≡<i>N</i><sup>−1</sup> 鎖定 <strong>γ≡1</strong>；黃金樹 Perron 值鎖定 <strong>Λ=φ²=2.618034</strong>（<i>c</i><sub>⊥</sub>=1/φ=0.618<i>c</i>）；正則變換 <strong><i>u</i>=<i>n</i><sup>3/2</sup></strong> 精確對應 <code>SE–VSS–MOND</code> §07 能量 <sup>3</sup>/<sub>16</sub>β<sub><i>u</i></sub>(<i>u</i>²+3μ<sup>4</sup><i>u</i><sup>−2/3</sup>−4μ³)，消滅棘輪與穿零且全域雙曲（min <i>T</i>=0.939, min <i>J</i>=0.176）。</td>
+      <td><span class="badge b-pass">NATIVE</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>Mode 8 零阻尼<br>（γ<sub><i>u</i></sub>=0, ±波梯度）</strong></td>
+      <td>無棘輪（max Δ=+0.96）且永不穿零（ell=0, <i>u</i>≥2.76×10<sup>−7</sup>），但即使 <i>dt</i>=0.02（能量守恆 Δ<i>H</i>/<i>H</i>=−9.6×10<sup>−7</sup>），深 MOND 尾波仍對 (<i>u<sub>c</sub></i>, <i>p<sub>u,c</sub></i>) 做<strong>參數共振泵浦</strong>，<i>t</i>=32 破光錐（sup: 120→332）並於 <i>t</i>=176 崩潰；加 <i>c<sub>u</sub></i>=0.3 僅延至 <i>t</i>=224。</td>
+      <td><span class="badge b-fail">PUMP FAIL</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>Mode 8 有阻尼整圈<br>（γ<sub><i>u</i></sub>=1.5, ω<sub><i>u</i></sub>≡2.0）</strong></td>
+      <td>全圈因果 0/0（max|λ|=0.929<i>c</i>），但壓平強場頻率 ω<sub><i>u</i></sub>≡2.0 使星核相位滯後放大 ~100×，導致 <i>L</i><sub>γ</sub>/<i>H</i><sub>0</sub> 飆升至 <strong>1.27×10<sup>−3</sup></strong> 且雙星合併（<i>D</i><sub>min</sub>=0）——反證 <strong>Beta 2.1 強場剛性 ω<sub><i>r</i></sub>≫ω<sub>0</sub> 實為防煞車護欄</strong>！</td>
+      <td><span class="badge b-fail">MERGER</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="fig-box" style="margin:3pt 0 2pt 0;">
+  <img src="data:image/png;base64,{fig10_b64}" style="width:94%;" alt="QST SE / VSS Add-On Elimination 4-Panel Audit">
+  <div class="fig-cap" style="font-size:7.0pt; line-height:1.29;">
+    <strong>圖 10｜QST SE / VSS 消除外掛審計 4 聯總圖（Rev v10，<code>save_and_plot_se_vss_audit.py</code>）：</strong>
+    （A）VSS Scar 在 τ<sub>0</sub>∈[10<sup>−4</sup>, 10<sup>2</sup>] 全域無通過窗口；（B）活體 <i>N</i>=12 黃金樹在全 <i>m</i><sub>int</sub> 區間受 Rayleigh–Ritz 上限壓制為 Mach ≥ 4.0 超音速；（C）SE–VSS §07 精確雙牆勢井 Mode 8 對比 Beta 2 平右翼棘輪與 Mode 6 無牆穿零；（D）3D 雙星實測證實 Mode 8 在 γ<sub><i>u</i></sub>=0（<i>dt</i>=0.02）遭尾波參數泵浦破光錐，而加入互摩擦 γ<sub><i>u</i></sub>&gt;0 即可壓回亞光速。
+  </div>
+</div>
+
 <!-- ==================== SECTION 12: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
 <div class="page-break"></div>
 <h2 style="margin-top:4pt;"><span class="sec-num">12 /</span> 誠實總結、<code>QST v13</code> 微觀待解清單與一鍵重現程式碼</h2>
 
-<div class="two-col" style="font-size:7.5pt; line-height:1.31;">
+<div class="two-col" style="font-size:7.45pt; line-height:1.30;">
   <div>
-    <h4>實測站得住的七項進展（v1 → v9）</h4>
+    <h4>實測站得住的八項進展（v1 → v10）</h4>
     <p>1. 原版 SE（<i>b</i>=1）嚴格為 1/<i>r</i> 牛頓引力；120 / 1,440 / 17,280 三層基準 6–10 位吻合。<br>
     2. <code>v11</code> 自由物質具局域解；四面體各向同性壓低位壘 47–85× 至 Regge 底線（2.16×10<sup>−4</sup>）。<br>
     3. <strong>固定外場 <i>g</i><sub>ext</sub> 紅外截斷 PASS（v5）：</strong>盒漂移降 63×（Δ<i>H</i>=0.055%），3D 向量 EFE 吻合 0.18%–0.29%。<br>
     4. <strong>收斂大域 MOND 平台與測地線 BTF 雙 PASS：</strong><i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> 跨 <strong>28.64× 與 41.22×（11/11 步階）</strong>。<br>
     5. <strong>準靜態 3D 雙星公轉 PASS（v6）：</strong>實證 Milgrom 0.533 屏蔽、平坦比 0.991 與雙星 EFE 開關（β<sub>bin</sub>: 1.004→1.966）。<br>
     6. <strong><code>QST v12 Beta 2 / 2.1</code> 雙場雙曲與 3×3 整圈 BTF PASS（v8–v9）：</strong>解析證明全域無條件雙曲（∀Δ∈ℝ）；全 26 組 3D（含 5.34 圈與 255k 節點）<strong>0 橢圓 0 超光速（min Δ≥−0.2586）</strong>；精確能量總帳 <i>dt</i>/2 降誤差 <strong>32×</strong>、直接海綿第 2 圈穩態標量輻射 <strong>+0.0628</strong>；同域 3 網格 1.00 整圈固有 BTF 收斂至 <strong>0.501 / 0.494 / 0.504</strong>（原始 0.358 / 0.357 / 0.367）。<br>
-    7. <code>v11/v12</code> 在 <i>s</i>=0.03 下提供 51× 無質量波偏折放大。</p>
+    7. <code>v11/v12</code> 在 <i>s</i>=0.03 下提供 51× 無質量波偏折放大。<br>
+    8. <strong>SE / VSS 外掛縮減邊界精確釐清（v10）：</strong>γ≡1（零錐不變）、Λ=φ²（黃金特徵值）與 <i>u</i>=<i>n</i><sup>3/2</sup>（<code>SE–VSS–MOND</code> §07 雙牆超流勢）已確立微觀歸屬；同時反證 Beta 2.1 強場剛性 ω<sub><i>r</i></sub>≫ω<sub>0</sub> 為防星核煞車之必要保護。</p>
   </div>
   <div>
-    <h4>必須老實標記的六項失敗與未解（FAIL / OPEN）</h4>
+    <h4>必須老實標記的七項失敗與未解（FAIL / OPEN）</h4>
     <p>1. <strong>緊緻 <i>S</i>³ 平台 <code>FAIL</code>：</strong>600-cell 體積僅 120，無法容納持續 MOND 平台。<br>
     2. <strong><i>s</i>=0.03 大盒 <code>FAIL</code>（Sec 08→09）：</strong>解除小盒遮蔽後深紅移（<i>N</i><sub>0</sub>→0.07）失守；須弱紅移 <i>s</i>≤0.003。<br>
-    3. <strong>Beta 1 Mode 3（直接 ν(∇<i>z</i>)）動態因果與舊 GW <code>FAIL 撤回</code>（v8）：</strong>實測 <i>h</i>/2 達 1.971<i>c</i>（203k 格）且 |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05；舊 0.043% 屬初值脈衝。裸 v11、Mode 2、Mode 4 亦 <code>FAIL</code>；且 Beta 2 亞光速屬物理吸引盆性質（Δ&gt;−0.3739），任意初值 Δ=−2 可達 1.849<i>c</i>。<br>
-    4. <strong>透鏡導出 <code>FAIL</code>（唯象 <code>ANSATZ</code>）：</strong>σ = −γ <i>s z</i> 非微觀導出，~53:47 比例 <code>Ref SE</code> 亦有。<br>
-    5. <strong>4 有效參數與 γ<sub>ξ</sub> 耗散起源 <code>OPEN (v13)</code>：</strong>(Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) 與 <i>b</i>→0, γ=1 尚無第一原理導出；γ<sub>ξ</sub> 帶來物理 Lyapunov 耗散 <i>L</i><sub>γξ</sub>。<br>
-    6. <strong>GR 張量 GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>)、<i>c<sub>T</sub></i>=<i>c</i>、PPN α<sub>1,2</sub> 與 CMB <code>OPEN (v13)</code>：</strong>目前僅測得標量輻射，須對標 <code>AeST (2021)</code> 補齊動態張量度規、<i>u</i><sup>μ</sup> 動力學、太陽系 α<sub>1,2</sub> 與 CMB 聲學峰。</p>
+    3. <strong>Beta 1 Mode 3（直接 ν(∇<i>z</i>)）動態因果與舊 GW <code>FAIL 撤回</code>（v8）：</strong>實測 <i>h</i>/2 達 1.971<i>c</i>（203k 格）且 |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05；舊 0.043% 屬初值脈衝。裸 v11、Mode 2、Mode 4 亦 <code>FAIL</code>；Beta 2 亞光速屬吸引盆性質（Δ&gt;−0.3739）。<br>
+    4. <strong>透鏡導出 <code>FAIL</code>（唯象 <code>ANSATZ</code>）：</strong>裸 SE <i>C<sub>i</sub></i> 差 37 倍，須額外施加零錐不變原則鎖定 γ=1。<br>
+    5. <strong>純空間側與零阻尼兩場完成 <code>NO-GO / FAIL</code>（v10）：</strong>VSS Scar（零窗口）、活體黃金樹（Mach≥4.0）與 Mode 8 零阻尼（參數泵浦於 <i>t</i>=32 破光錐）全敗；兩場架構必具 VSS 互摩擦 γ&gt;0。<br>
+    6. <strong>裸 SE 原生導出 <i>b</i>≡0 與單一保守作用量 <code>OPEN (v13)</code>：</strong>須禁止裸 ∇<i>z</i> 二次彈簧，並將 600-cell 旋量流 <i>J<sub>ij</sub></i> 升格為類 AeST 動態向量場。<br>
+    7. <strong>GR 張量 GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>)、<i>c<sub>T</sub></i>=<i>c</i>、PPN α<sub>1,2</sub> 與 CMB <code>OPEN (v13)</code>：</strong>目前僅測得標量輻射，須對標 <code>AeST (2021)</code> 補齊動態張量度規與宇宙學檢驗。</p>
   </div>
 </div>
 
 <h3>12.1 邁向 <code>QST v13</code> 的四項微觀第一原理與觀測對標課題</h3>
-<ol style="font-size:7.6pt; line-height:1.34; margin-top:2pt;">
-  <li><strong>由微觀旋量分枝樹動能導出雙場參數 (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) 或零耗散保守完備化：</strong>探討微觀旋量以太粗粒化能否第一原理生成獨立弛豫場 ξ<sub><i>c</i></sub> 與 <i>b</i>→0，並檢驗加入梯度動能 (∇ξ)² 能否在零人工阻尼（γ<sub>ξ</sub>=0）下同樣保證全程無超光速、無棘輪效應。</li>
-  <li><strong>解凍動態 SU(2) 旋量取向聯絡場 <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ 與 GR 張量扇區：</strong>檢驗能否同時自發產生共形尺子 γ=1（第一原理 50:50 透鏡）與滿足 GW170817（<i>c<sub>T</sub></i>=<i>c</i>）之橫向無跡張量引力波極化（<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>）。</li>
-  <li><strong>對標 <code>AeST (2021)</code> 之太陽系 PPN α<sub>1,2</sub>、雙脈衝星偶極輻射與 Planck CMB：</strong>賦予優選類時向量場 <i>u</i><sup>μ</sup> 完整動力學，嚴格檢驗 |α<sub>1</sub>|&lt;10⁻⁴、|α<sub>2</sub>|&lt;10⁻⁹ 與宇宙學線性微擾聲學峰。</li>
+<ol style="font-size:7.5pt; line-height:1.32; margin-top:2pt;">
+  <li><strong>由 SE 旋量鏈接原生導出 <i>b</i>≡0 並將 <i>J<sub>ij</sub></i> 升格為類 AeST 動態單位類時向量／超流相位場：</strong>由單一保守作用量同時生成 MOND、亞光速波與零人工耗散（取代雙場＋互摩擦外掛）。</li>
+  <li><strong>解凍動態 SU(2) 旋量取向聯絡場 <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ 與 GR 張量扇區：</strong>檢驗能否自發導出零錐不變（γ=1）與滿足 GW170817（<i>c<sub>T</sub></i>=<i>c</i>）之橫向無跡張量引力波極化（<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>）。</li>
+  <li><strong>對標 <code>AeST (2021)</code> 之太陽系 PPN α<sub>1,2</sub>、雙脈衝星偶極輻射與 Planck CMB：</strong>嚴格檢驗 |α<sub>1</sub>|&lt;10⁻⁴、|α<sub>2</sub>|&lt;10⁻⁹ 與宇宙學線性微擾聲學峰。</li>
   <li><strong>物理單位標定與宇宙學 <i>g</i><sub>ext</sub> 起源：</strong>連結無量綱參數至 (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>) 並由宇宙環境場導出 <i>g</i><sub>ext</sub>。</li>
 </ol>
 
-<h3>12.2 完整程式碼與一鍵重現清單（含 <code>QST v12 Beta 2 / 2.1</code> C 引擎與獨立專論 PDF）</h3>
-<p style="font-size:7.5pt; margin-bottom:2pt;">所有腳本、C 語言 3D 雙星引擎（含 <code>v12_field_3d.c</code> 與 <code>v12_beta2_3d.c</code>）、JSON 原始結果與 PDF 報告均保存在 <code>/home/antigravity/qst_v11_planet_test/</code> 與公開 GitHub 倉庫 <code>eddyMayaC/qst-v11-planet-audit</code>：</p>
-<div class="cmd-block" style="font-size:6.0pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>12.2 完整程式碼與一鍵重現清單（含 Beta 2.1 與 Rev v10 SE/VSS 消除外掛附錄）</h3>
+<p style="font-size:7.4pt; margin-bottom:2pt;">所有腳本、C 引擎（<code>v12_field_3d.c</code>、<code>v12_beta2_3d.c</code>、<code>se_vss_conservative_3d.c</code>）、JSON 與 PDF 報告均保存在 <code>/home/antigravity/qst_v11_planet_test/</code> 與公開 GitHub 倉庫 <code>eddyMayaC/qst-v11-planet-audit</code>：</p>
+<div class="cmd-block" style="font-size:5.9pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py &amp;&amp; /usr/bin/python3 find_true_minimum.py &amp;&amp; /usr/bin/python3 offvertex_and_freeQ_scaling.py
 /usr/bin/python3 offvertex_kick_and_fall.py &amp;&amp; /usr/bin/python3 matched_comparison_fast.py &amp;&amp; /usr/bin/python3 lensing_check_v11.py
 /usr/bin/python3 refined_mesh.py &amp;&amp; /usr/bin/python3 test_hurdle1_refined_planet.py &amp;&amp; /usr/bin/python3 test_isotropic_tet_v11.py
@@ -1484,8 +1538,9 @@ OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; O
 # 【第 11 / 11B 節：QST v12 Beta 2 &amp; Beta 2.1】雙場無條件雙曲 3D 引擎、精確能量總帳、4 網格收斂與 3×3 整圈 BTF
 gcc -O3 -fopenmp -march=native -fno-math-errno -fno-trapping-math -shared -fPIC v12_beta2_3d.c -o libv12b2.so -lm
 /usr/bin/python3 run_v12_beta2_audit.py &lt;batch&gt; &amp;&amp; /usr/bin/python3 run_v12_beta2_1_audit.py --batch &lt;batch&gt;
-/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 plot_v12_beta2_1_audit.py
-/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
+# 【第 11C 節：Rev v10 SE/VSS 消除外掛審計】VSS Scar / 活樹 No-Go、Mode 6/7/8 保守 3D 雙星對決與附錄 PDF
+/usr/bin/python3 test_se_vss_no_addon.py &amp;&amp; /usr/bin/python3 build_sevss_c.py &amp;&amp; /usr/bin/python3 run_sevss_mode8_3d.py &amp;&amp; /usr/bin/python3 save_and_plot_se_vss_audit.py
+/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_se_vss_appendix_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
 
 </body>
 </html>

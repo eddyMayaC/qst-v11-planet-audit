@@ -63,6 +63,7 @@ def main():
     fig7_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v11_binary_orbits.png"))
     fig8_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_audit.png"))
     fig9_b64 = img_to_b64(os.path.join(OUT_DIR, "qst_v12_beta2_1_audit.png"))
+    fig10_b64 = img_to_b64(os.path.join(OUT_DIR, "se_vss_addon_elimination_audit.png"))
 
     v12_specs = [
         ("glide_bare_unboosted", "Fair 2×2 Glide: Bare v11 (p_z=0)",            "bad", "Cherenkov drag; only 19.16% kept (Δx=2.38)"),
@@ -298,7 +299,7 @@ def main():
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>QST SE / VSS / v11 → v12 Beta 2.1 and MOND: Numerical Audit, IR Cutoff, and Full-Dynamical 3D Binary Orbits (v9)</title>
+<title>QST SE / VSS / v11 → v12 Beta 2.1 &amp; SE/VSS Add-On Elimination Audit (v10)</title>
 <style>
   @page {{
     size: A4;
@@ -314,7 +315,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @top-right {{
-      content: "v11 → v12 BETA 2.1 TWO-FIELD 3D AUDIT (v9)  /  01 JAN 2027";
+      content: "v11 → v12 BETA 2.1 + SE/VSS ADD-ON AUDIT (v10)  /  02 JAN 2027";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #0d5c63;
@@ -324,7 +325,7 @@ def main():
       margin-bottom: 6pt;
     }}
     @bottom-left {{
-      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v9)";
+      content: "Independent Numerical Verification & Free-Matter Diagnostics (English Edition v10)";
       font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
       font-size: 7.4pt;
       color: #555;
@@ -577,7 +578,7 @@ def main():
 <!-- ==================== PAGE 1: COVER & EXECUTIVE AUDIT ==================== -->
 <div class="banner-top">
   <span>QST / QUANTUM SPIN TORSION &nbsp;·&nbsp; SE–VSS–MOND → QST v12 BETA 2 COMPUTATIONAL AUDIT</span>
-  <span>01 JANUARY 2027 &nbsp;·&nbsp; REVISION v9 (BETA 2.1, EN)</span>
+  <span>02 JANUARY 2027 &nbsp;·&nbsp; REVISION v10 (BETA 2.1 + SE/VSS AUDIT, EN)</span>
 </div>
 
 <div class="title-block">
@@ -1438,43 +1439,96 @@ def main():
   </div>
 </div>
 
+<!-- ==================== SECTION 11C: SE / VSS ADD-ON ELIMINATION AUDIT (REV v10) ==================== -->
+<div class="page-break"></div>
+<h2 style="margin-top:2pt;"><span class="sec-num">11C /</span> SE / VSS Microscopic Add-On Elimination Audit (Rev v10; Standalone Appendix)</h2>
+
+<p style="font-size:7.6pt; line-height:1.35; margin-bottom:4pt;">To test directly whether the four phenomenological add-ons in <code>QST v11 / v12 Beta 2.1</code> can be eliminated natively at the microscopic Spinor Ether (SE v2.1) or Vortex–String Superfluid (VSS v0.10 / SE–VSS–MOND §07) level, Revision v10 introduces an independent spectral audit (<code>test_se_vss_no_addon.py</code>) and canonical 3D C engine (<code>se_vss_conservative_3d.c</code>, finite-difference Hamiltonian errors 10<sup>−8</sup>–10<sup>−11</sup>), delivering exact no-go proofs and an 8-case live 3D binary shootout (full details in <code>QST_SE_VSS_Addon_Elimination_Appendix.pdf</code>):</p>
+
+<table style="font-size:6.8pt; margin-bottom:4pt;">
+  <thead>
+    <tr>
+      <th style="width:20%;">Route / Add-On Tested</th>
+      <th style="width:66%;">Exact Analytic Proof &amp; Live 3D Binary Verification (<code>se_vss_addon_elimination_audit.json</code>)</th>
+      <th style="width:14%;">Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="bad">
+      <td><strong>Spatial 1: VSS Scar<br>(v11 Appendix A)</strong></td>
+      <td>Exact 4-chain <i>K</i><sub>φ</sub> scanned over τ<sub>0</sub>∈[10<sup>−4</sup>, 10<sup>2</sup>]: fast relaxation (τ<sub>0</sub>≤10<sup>−2</sup>) triggers <strong>103%–433% Cherenkov/viscoelastic braking</strong>; slow relaxation (τ<sub>0</sub>≥10<sup>−1</sup>) stiffens MOND away to <strong>1.3%–18%</strong>. Zero passing window (Kramers–Kronig obstruction).</td>
+      <td><span class="badge b-fail">NO-GO</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>Spatial 2: Live Tree<br>(v11 §19, <i>N</i>=12)</strong></td>
+      <td>Compressed golden-tree Schur complement matches recursion to <strong>3.94×10<sup>−12</sup></strong> (μ<sub>stat</sub>=0.000138); across 9 decades of internal inertia <i>m</i><sub>int</sub>∈[10<sup>−8</sup>, 10<sup>1</sup>], lowest acoustic speed obeys <strong><i>c</i><sub>ac</sub> ≤ 0.016593 (Mach ≥ 4.04 supersonic)</strong>. Softening <i>M<sub>z</sub></i> is mathematically unavoidable.</td>
+      <td><span class="badge b-fail">NO-GO</span></td>
+    </tr>
+    <tr class="hi">
+      <td><strong>Native SE/VSS Fixes:<br>γ=1, Λ=φ², <i>u</i>=<i>n</i><sup>3/2</sup></strong></td>
+      <td>SE local null-cone invariance Ω≡<i>N</i><sup>−1</sup> locks <strong>γ≡1</strong>; golden-tree Perron eigenvalue locks <strong>Λ=φ²=2.618034</strong> (<i>c</i><sub>⊥</sub>=1/φ=0.618<i>c</i>); canonical coordinate <strong><i>u</i>=<i>n</i><sup>3/2</sup></strong> maps directly to <code>SE–VSS–MOND</code> §07 energy <sup>3</sup>/<sub>16</sub>β<sub><i>u</i></sub>(<i>u</i>²+3μ<sup>4</sup><i>u</i><sup>−2/3</sup>−4μ³) with zero ratchet, infinite <i>u</i>→0<sup>+</sup> barrier, and global hyperbolicity (min <i>T</i>=0.939, min <i>J</i>=0.176).</td>
+      <td><span class="badge b-pass">NATIVE</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>Mode 8 Undamped<br>(γ<sub><i>u</i></sub>=0, ± wave grad)</strong></td>
+      <td>Eliminates ratchet (max Δ=+0.96) and zero-crossing (ell=0, <i>u</i>≥2.76×10<sup>−7</sup>), yet even at <i>dt</i>=0.02 (Δ<i>H</i>/<i>H</i>=−9.6×10<sup>−7</sup>) moving deep-MOND wakes <strong>parametrically pump</strong> (<i>u<sub>c</sub></i>, <i>p<sub>u,c</sub></i>), breaching 1.0<i>c</i> at <i>t</i>=32 (sup: 120→332) and aborting at <i>t</i>=176; causal wave <i>c<sub>u</sub></i>=0.3 extends survival only to <i>t</i>=224.</td>
+      <td><span class="badge b-fail">PUMP FAIL</span></td>
+    </tr>
+    <tr class="bad">
+      <td><strong>Mode 8 Damped Full<br>(γ<sub><i>u</i></sub>=1.5, ω<sub><i>u</i></sub>≡2.0)</strong></td>
+      <td>Strict 0/0 causality (max|λ|=0.929<i>c</i>), but flattening strong-field ω<sub><i>u</i></sub>≡2.0 amplifies stellar-core viscous phase lag ~100×, driving <i>L</i><sub>γ</sub>/<i>H</i><sub>0</sub> to <strong>1.27×10<sup>−3</sup></strong> and merging the binary (<i>D</i><sub>min</sub>=0) — proving <strong>Beta 2.1's strong-field stiffness ω<sub><i>r</i></sub>≫ω<sub>0</sub> is an essential anti-drag shield</strong>!</td>
+      <td><span class="badge b-fail">MERGER</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="fig-box" style="margin:3pt 0 2pt 0;">
+  <img src="data:image/png;base64,{fig10_b64}" style="width:94%;" alt="QST SE / VSS Add-On Elimination 4-Panel Audit">
+  <div class="fig-cap" style="font-size:7.0pt; line-height:1.29;">
+    <strong>Figure 10 | QST SE / VSS Add-On Elimination 4-Panel Audit (Rev v10, <code>save_and_plot_se_vss_audit.py</code>):</strong>
+    (A) VSS Scar exhibits zero passing window across τ<sub>0</sub>∈[10<sup>−4</sup>, 10<sup>2</sup>]; (B) live <i>N</i>=12 golden tree acoustic branch stays Mach ≥ 4.0 supersonic across all <i>m</i><sub>int</sub>; (C) exact SE–VSS §07 double-wall potential (Mode 8) vs. Beta 2's flat-right ratchet and Mode 6's wall-free quadratic well; (D) live 3D binary audit showing Mode 8 parametric pumping at γ<sub><i>u</i></sub>=0 (<i>dt</i>=0.02) vs. subluminal stabilization under mutual friction γ<sub><i>u</i></sub>&gt;0.
+  </div>
+</div>
+
 <!-- ==================== SECTION 12: HONEST SUMMARY, ROADMAP & REPRO ==================== -->
 <div class="page-break"></div>
 <h2 style="margin-top:4pt;"><span class="sec-num">12 /</span> Honest Summary, <code>QST v13</code> Open Problems &amp; Reproducibility</h2>
 
-<div class="two-col" style="font-size:7.45pt; line-height:1.30;">
+<div class="two-col" style="font-size:7.4pt; line-height:1.29;">
   <div>
-    <h4>Seven Findings That Hold Up Numerically (v1 → v9)</h4>
+    <h4>Eight Findings That Hold Up Numerically (v1 → v10)</h4>
     <p>1. Original SE (<i>b</i>=1) reduces strictly to Newtonian 1/<i>r</i> gravity; the 120, 1,440, and 17,280-site benchmarks reproduce to 6–10 digits.<br>
     2. Free matter in <code>v11</code> admits localized solutions; isotropic tet FEM lowers the barrier 47–85× to the Regge floor (2.16×10<sup>−4</sup>).<br>
     3. <strong>Fixed-<i>g</i><sub>ext</sub> IR cutoff PASS (v5):</strong> box drift drops 63× (Δ<i>H</i>=0.055%); 3D vector EFE matches isotropic EFE to 0.18%–0.29%.<br>
     4. <strong>Box-converged MOND plateau &amp; geodesic BTF Double PASS:</strong> <i>s</i>=0.003, γ=1, <i>g</i><sub>ext</sub>=3×10<sup>−5</sup> spans <strong>28.64× and 41.22× (11/11 steps)</strong>.<br>
     5. <strong>Quasi-static 3D binary orbits PASS (v6):</strong> Milgrom 0.533 screening confirmed, flat speed ratio 0.991, and two-body EFE switch (β<sub>bin</sub>: 1.004→1.966).<br>
     6. <strong><code>QST v12 Beta 2 / 2.1</code> two-field hyperbolicity &amp; 3×3 full-rev BTF PASS (v8–v9):</strong> analytic global hyperbolicity (∀Δ∈ℝ); all 26 3D runs (incl. 5.34 orbits &amp; 255k nodes) yield <strong>0 elliptic, 0 superluminal (min Δ≥−0.2586)</strong>; exact energy budget shows 32× <i>dt</i>/2 error drop &amp; direct Orbit-2 sponge flux <strong>+0.0628</strong>; matched 3-grid 1.00-rev proper BTF converges to <strong>0.501 / 0.494 / 0.504</strong> (raw 0.358 / 0.357 / 0.367).<br>
-    7. <code>v11/v12</code> supplies a 51× boost in massless-wave deflection at <i>s</i>=0.03.</p>
+    7. <code>v11/v12</code> supplies a 51× boost in massless-wave deflection at <i>s</i>=0.03.<br>
+    8. <strong>Exact SE/VSS add-on boundary mapped (v10):</strong> γ≡1 (null-cone invariance), Λ=φ² (golden Perron eigenvalue), and <i>u</i>=<i>n</i><sup>3/2</sup> (<code>SE–VSS–MOND</code> §07 double-wall superfluid potential) acquire native SE/VSS grounding; live 3D Mode 8 vs Mode 5 proves Beta 2.1's strong-field stiffness ω<sub><i>r</i></sub>≫ω<sub>0</sub> protects against core viscous drag.</p>
   </div>
   <div>
-    <h4>Six Honest Failures &amp; Open Problems (FAIL / OPEN)</h4>
+    <h4>Seven Honest Failures &amp; Open Problems (FAIL / OPEN)</h4>
     <p>1. <strong>Compact <i>S</i>³ plateau <code>FAIL</code>:</strong> the 600-cell volume is only 120, too small to host a sustained MOND plateau.<br>
     2. <strong><i>s</i>=0.03 large-box <code>FAIL</code> (Sec 08→09):</strong> without the small-box shelter it enters deep redshift (<i>N</i><sub>0</sub>→0.07); weak redshift (<i>s</i>≤0.003) is required.<br>
-    3. <strong>Beta 1 Mode 3 (direct ν(∇<i>z</i>)) causality &amp; old GW <code>FAIL RETRACTED</code> (v8):</strong> live 3D <i>h</i>/2 hits 1.971<i>c</i> (203k cells) with |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05; old 0.043% was an initial transient. Bare v11, Mode 2, and Mode 4 also <code>FAIL</code>; Beta 2 subluminality is a dynamical basin property (Δ&gt;−0.3739; arbitrary IC Δ=−2 yields 1.849<i>c</i>).<br>
-    4. <strong>Lensing derivation <code>FAIL</code> (phenomenological <code>ANSATZ</code>):</strong> σ = −γ <i>s z</i> is not derived microscopically; the ~53:47 ratio also appears in <code>Ref SE</code>.<br>
-    5. <strong>4 effective parameters &amp; γ<sub>ξ</sub> dissipation origin <code>OPEN (v13)</code>:</strong> (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) plus <i>b</i>→0, γ=1 lack first-principles derivation; γ<sub>ξ</sub> introduces physical Lyapunov damping <i>L</i><sub>γξ</sub>.<br>
-    6. <strong>GR tensor GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>), <i>c<sub>T</sub></i>=<i>c</i>, PPN α<sub>1,2</sub> &amp; CMB <code>OPEN (v13)</code>:</strong> only scalar radiation exists now; dynamic tensor metric, dynamical <i>u</i><sup>μ</sup>, Solar-System α<sub>1,2</sub>, and Planck CMB must be benchmarked against <code>AeST (2021)</code>.</p>
+    3. <strong>Beta 1 Mode 3 (direct ν(∇<i>z</i>)) causality &amp; old GW <code>FAIL RETRACTED</code> (v8):</strong> live 3D <i>h</i>/2 hits 1.971<i>c</i> (203k cells) with |<i>Q</i>|/<i>g</i><sub>ext</sub>=2.05; old 0.043% was an initial transient. Bare v11, Mode 2, and Mode 4 also <code>FAIL</code>; Beta 2 subluminality is a dynamical basin property (Δ&gt;−0.3739).<br>
+    4. <strong>Lensing derivation <code>FAIL</code> (phenomenological <code>ANSATZ</code>):</strong> bare SE <i>C<sub>i</sub></i> is 37× too small; requires the explicit null-cone principle Ω=<i>N</i><sup>−1</sup> to fix γ=1.<br>
+    5. <strong>Spatial-side &amp; zero-damping two-field completion <code>NO-GO / FAIL</code> (v10):</strong> VSS Scar (zero window), live golden tree (Mach ≥ 4.0), and undamped Mode 8 (parametric pumping breaches 1.0<i>c</i> at <i>t</i>=32) all fail; any two-field model needs VSS mutual friction γ&gt;0.<br>
+    6. <strong>Native bare-SE <i>b</i>≡0 &amp; single conservative action <code>OPEN (v13)</code>:</strong> requires eliminating the bare ∇<i>z</i> spring and promoting 600-cell spinor currents <i>J<sub>ij</sub></i> to an AeST-like dynamical unit timelike vector.<br>
+    7. <strong>GR tensor GW (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>), <i>c<sub>T</sub></i>=<i>c</i>, PPN α<sub>1,2</sub> &amp; CMB <code>OPEN (v13)</code>:</strong> only scalar radiation exists now; dynamic tensor metric and cosmology must be benchmarked against <code>AeST (2021)</code>.</p>
   </div>
 </div>
 
 <h3>12.1 Four Microscopic First-Principles &amp; Observational Tasks Toward <code>QST v13</code></h3>
-<ol style="font-size:7.5pt; line-height:1.33; margin-top:2pt;">
-  <li><strong>Derive two-field parameters (Λ, κ<sub>ξ</sub>, ω₀, γ<sub>ξ</sub>) microscopically or achieve zero-dissipation causal completion:</strong> test whether spinor-ether coarse-graining derives the relaxation field ξ<sub><i>c</i></sub> and <i>b</i>→0 from first principles, and whether spatial gradient energy (∇ξ)² enables strict subluminality without explicit Lyapunov damping (γ<sub>ξ</sub>=0).</li>
-  <li><strong>Unfreeze the dynamical SU(2) spinor orientation connection <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ &amp; GR tensor sector:</strong> test whether it simultaneously generates the conformal ruler γ=1 (first-principles 50:50 lensing) and GW170817-compliant (<i>c<sub>T</sub></i>=<i>c</i>) transverse-traceless tensor GW polarizations (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>).</li>
-  <li><strong>Benchmark against <code>AeST (2021)</code> on Solar-System PPN α<sub>1,2</sub>, binary-pulsar dipole radiation &amp; Planck CMB:</strong> promote the preferred vector <i>u</i><sup>μ</sup> to a dynamical field and test |α<sub>1</sub>|&lt;10⁻⁴, |α<sub>2</sub>|&lt;10⁻⁹, and linear cosmological acoustic peaks.</li>
+<ol style="font-size:7.45pt; line-height:1.31; margin-top:2pt;">
+  <li><strong>Derive <i>b</i>≡0 natively in SE links and promote <i>J<sub>ij</sub></i> to an AeST-like dynamical unit timelike vector / superfluid phase field:</strong> obtain MOND and subluminal waves from a single conservative (γ≡0) microscopic action without an auxiliary relaxation field.</li>
+  <li><strong>Unfreeze the dynamical SU(2) spinor orientation connection <i>Y<sub>i</sub></i>(<i>t</i>) ∈ <i>S</i>³ &amp; GR tensor sector:</strong> test whether it simultaneously generates null-cone invariance (γ=1) and GW170817-compliant (<i>c<sub>T</sub></i>=<i>c</i>) transverse-traceless tensor GW polarizations (<i>h</i><sub>+</sub>, <i>h</i><sub>×</sub>).</li>
+  <li><strong>Benchmark against <code>AeST (2021)</code> on Solar-System PPN α<sub>1,2</sub>, binary-pulsar dipole radiation &amp; Planck CMB:</strong> test |α<sub>1</sub>|&lt;10⁻⁴, |α<sub>2</sub>|&lt;10⁻⁹, and linear cosmological acoustic peaks.</li>
   <li><strong>Physical unit calibration and cosmological origin of <i>g</i><sub>ext</sub>:</strong> map dimensionless parameters to (<i>G</i>, <i>c</i>, ℏ, <i>a</i><sub>0</sub>) and derive <i>g</i><sub>ext</sub> from the cosmic environment field.</li>
 </ol>
 
-<h3>12.2 Complete Reproducibility Suite (Including <code>QST v12 Beta 2 / 2.1</code> C Engine &amp; Standalone Reports)</h3>
-<p style="font-size:7.4pt; margin-bottom:2pt;">All scripts, C 3D engines (<code>v12_field_3d.c</code> and <code>v12_beta2_3d.c</code>), raw JSON results, and PDF reports are archived in <code>/home/antigravity/qst_v11_planet_test/</code> and on GitHub at <code>eddyMayaC/qst-v11-planet-audit</code>:</p>
-<div class="cmd-block" style="font-size:6.0pt;">cd /home/antigravity/qst_v11_planet_test
+<h3>12.2 Complete Reproducibility Suite (Beta 2.1 + Rev v10 SE/VSS Add-On Elimination Appendix)</h3>
+<p style="font-size:7.35pt; margin-bottom:2pt;">All scripts, C 3D engines (<code>v12_field_3d.c</code>, <code>v12_beta2_3d.c</code>, <code>se_vss_conservative_3d.c</code>), raw JSON results, and PDF reports are archived in <code>/home/antigravity/qst_v11_planet_test/</code> and on GitHub at <code>eddyMayaC/qst-v11-planet-audit</code>:</p>
+<div class="cmd-block" style="font-size:5.9pt;">cd /home/antigravity/qst_v11_planet_test
 /usr/bin/python3 verify_and_solve.py &amp;&amp; /usr/bin/python3 find_true_minimum.py &amp;&amp; /usr/bin/python3 offvertex_and_freeQ_scaling.py
 /usr/bin/python3 offvertex_kick_and_fall.py &amp;&amp; /usr/bin/python3 matched_comparison_fast.py &amp;&amp; /usr/bin/python3 lensing_check_v11.py
 /usr/bin/python3 refined_mesh.py &amp;&amp; /usr/bin/python3 test_hurdle1_refined_planet.py &amp;&amp; /usr/bin/python3 test_isotropic_tet_v11.py
@@ -1486,8 +1540,9 @@ OMP_NUM_THREADS=4 /usr/bin/python3 run_binary_orbits_3d.py --part 1 &amp;&amp; O
 # [Sec 11 / 11B: QST v12 Beta 2 &amp; Beta 2.1] Two-field 3D engine, exact RK4 budget, 4-grid convergence &amp; 3x3 full-rev BTF
 gcc -O3 -fopenmp -march=native -fno-math-errno -fno-trapping-math -shared -fPIC v12_beta2_3d.c -o libv12b2.so -lm
 /usr/bin/python3 run_v12_beta2_audit.py &lt;batch&gt; &amp;&amp; /usr/bin/python3 run_v12_beta2_1_audit.py --batch &lt;batch&gt;
-/usr/bin/python3 plot_v12_beta2_audit.py &amp;&amp; /usr/bin/python3 plot_v12_beta2_1_audit.py
-/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
+# [Sec 11C: Rev v10 SE/VSS Add-On Elimination Audit] VSS Scar / live-tree No-Go, Mode 6/7/8 3D shootout &amp; appendix PDF
+/usr/bin/python3 test_se_vss_no_addon.py &amp;&amp; /usr/bin/python3 build_sevss_c.py &amp;&amp; /usr/bin/python3 run_sevss_mode8_3d.py &amp;&amp; /usr/bin/python3 save_and_plot_se_vss_audit.py
+/usr/bin/python3 build_qst_v12_beta2_pdf.py &amp;&amp; /usr/bin/python3 build_qst_v12_beta2_1_pdf.py &amp;&amp; /usr/bin/python3 build_se_vss_appendix_pdf.py &amp;&amp; /usr/bin/python3 build_pdf_report.py &amp;&amp; /usr/bin/python3 build_pdf_report_en.py</div>
 
 </body>
 </html>
